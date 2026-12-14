@@ -518,7 +518,7 @@
     catch(e){ throw new Error("Can't reach the server. Check your connection and try again."); }
     let data = {}; try { data = await r.json(); } catch(e){}
     if(r.status===401 && url!=='/api/admin/login') lockOut();
-    if(!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+    if(!r.ok) throw new Error(data.error || `The server answered ${r.status}${r.status===404?' (API not found)':''}. Try again in a minute.`);
     return data;
   }
   async function load(){

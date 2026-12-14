@@ -1,5 +1,5 @@
 'use strict';
-/* Local dev server (not used on Vercel, which runs api/[...path].js; named dev-server.js so Vercel does not mistake it for the app).
+/* Local dev server (not used on Vercel, which runs api/index.js; named dev-server.js so Vercel does not mistake it for the app).
    npm run dev  ->  embedded Postgres kept in data/local, no setup needed.
    Or set DATABASE_URL to any Postgres and run: node dev-server.js */
 const http = require('node:http');
