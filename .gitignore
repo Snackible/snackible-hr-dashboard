@@ -6,3 +6,4 @@ register-import.csv
 node_modules/
 .vercel/
 .env*
+register-env.txt
