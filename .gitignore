@@ -3,3 +3,6 @@ data/
 register.js
 *.bak
 register-import.csv
+node_modules/
+.vercel/
+.env*
