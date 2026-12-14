@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: snackible-hr
+    runtime: node
+    plan: starter            # a persistent disk needs a paid plan; free plans lose the database on every restart
+    buildCommand: echo "no build step"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_PATH
+        value: /var/data/hr.db
+      - key: HR_PASSWORD
+        sync: false          # you type this in the Render dashboard; never commit it
+    disk:
+      name: hr-data
+      mountPath: /var/data
+      sizeGB: 1
