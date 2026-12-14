@@ -23,7 +23,7 @@ Optional environment variables
 npm install
 npm run dev        # embedded Postgres in data/local, http://localhost:3000
 ```
-Or point `DATABASE_URL` at any Postgres and run `node server.js`.
+Or point `DATABASE_URL` at any Postgres and run `node dev-server.js`.
 
 ## Rules enforced by the server
 - Admin sign-in is checked on the server (signed cookie, 8 hours). 5 wrong tries lock that IP for a minute.

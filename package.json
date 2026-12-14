@@ -4,8 +4,8 @@
   "private": true,
   "description": "Snackible HR: leave requests, balances and monthly biometric attendance (Vercel + Postgres)",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "start": "node dev-server.js",
+    "dev": "node dev-server.js"
   },
   "engines": {
     "node": ">=20"
