@@ -5,9 +5,15 @@
   "description": "Snackible HR: leave requests, balances and monthly biometric attendance (Vercel + Postgres)",
   "scripts": {
     "start": "node server.js",
-    "dev": "DATABASE_URL=pglite://./data/local node server.js"
+    "dev": "node server.js"
   },
-  "engines": { "node": ">=20" },
-  "dependencies": { "pg": "^8.23.1" },
-  "devDependencies": { "@electric-sql/pglite": "^0.6.3" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
 }

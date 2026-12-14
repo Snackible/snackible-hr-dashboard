@@ -972,7 +972,7 @@
   setTab('approvals'); go('me'); paintLock();
   (async () => {
     try { const [,s] = await Promise.all([load(), api('GET', '/api/admin/session')]); setUnlocked(!!s.admin); myYM = hrYM = TODAY_S.slice(0,7); renderAll(); }
-    catch(e){ $('#greet').textContent = "We can't reach the server."; $('#greet-sub').textContent = 'Start it with: node server.js, then open http://localhost:3000'; }
+    catch(e){ $('#greet').textContent = "The page can't load its data."; $('#greet-sub').textContent = (e && e.message) || 'Try again in a minute.'; }
   })();
   setInterval(() => { const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName); if(!document.hidden && !typing && decliningId===null && cancelingId===null && !gate.open) load().then(renderAll).catch(()=>{}); }, 60000);
 })();
