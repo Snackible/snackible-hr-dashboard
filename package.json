@@ -1,0 +1,8 @@
+{
+  "name": "snackible-hr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Snackible HR: leave requests, balances and monthly biometric attendance",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.5" }
+}

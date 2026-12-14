@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snackible · Time off & attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Mono:wght@400;500&family=Nunito:wght@400;500;600;700;800&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF4E8; --paper:#FFFDF8; --green:#0F4A41; --green-2:#2D6A5E; --sage:#E1EADF;
+    --butter:#F6D876; --butter-soft:#FBEBB8; --tomato:#C94B31; --tomato-soft:#F9DDD3;
+    --honey:#9A6208; --ink:#22302C; --ink-2:#556560; --line:#E9DFCA; --wood:#CFA874; --wood-2:#B98F5A;
+    --display:"Young Serif", Georgia, serif; --body:"Nunito","Segoe UI",system-ui,sans-serif;
+    --mono:"DM Mono", ui-monospace, Consolas, monospace; --hand:"Caveat","Segoe Script",cursive;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--cream);color:var(--ink);font:500 16px/1.55 var(--body);min-height:100vh;
+    background-image:radial-gradient(circle at 12% -10%,#fff 0,transparent 40%),radial-gradient(circle at 100% 0,#F3E8CF 0,transparent 35%)}
+  button,select,input,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--butter);outline-offset:2px;box-shadow:0 0 0 5px var(--green);border-radius:8px}
+  [hidden]{display:none!important}
+
+  /* header */
+  .top{display:flex;align-items:center;gap:20px;padding:10px 32px;background:rgba(255,253,248,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  .logo{height:50px;width:auto;display:block;mix-blend-mode:multiply}
+  .nav{display:flex;gap:4px;margin-left:12px}
+  .nav button{border:0;background:none;padding:10px 18px;min-height:44px;border-radius:999px;cursor:pointer;font-weight:800;color:var(--ink-2);display:inline-flex;align-items:center;gap:8px}
+  .nav button:hover{background:var(--sage)}
+  .nav button[aria-current="page"]{background:var(--green);color:var(--cream)}
+  .nav svg{width:15px;height:15px}
+  .me{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2);margin-bottom:0}
+  .me select{width:auto;padding:8px 12px;min-height:44px}
+  main{max-width:1180px;margin:0 auto;padding:28px 32px 80px}
+
+  h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;letter-spacing:-.01em}
+  h2{font-size:24px;line-height:1.2}
+  .small{font-size:14px;color:var(--ink-2)}
+  .mono{font-family:var(--mono)}
+  .hand{font-family:var(--hand);font-size:22px;color:var(--honey);line-height:1}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+  .grid{display:grid;gap:22px}
+  .g-2{grid-template-columns:1fr 1fr}
+  .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .section{margin-top:26px}
+
+  /* hero */
+  .hero{background:var(--green);color:var(--cream);border-radius:30px;padding:38px 44px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:var(--green-2);opacity:.5}
+  .hero::after{content:"";position:absolute;left:38%;bottom:-120px;width:240px;height:240px;border-radius:50%;background:#0b3a33;opacity:.6}
+  .hero > *{position:relative;z-index:1}
+  .hero h1{font:400 clamp(32px,4.6vw,50px)/1.08 var(--display)}
+  .hero p{margin:12px 0 0;color:#CFE0D8;max-width:44ch;font-size:17px}
+  .hero .date{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--butter);margin-bottom:12px}
+  .hero .actions{margin-top:22px}
+  .ticket{transform:rotate(-2.5deg);background:var(--cream);color:var(--ink);border-radius:18px;padding:20px 26px 18px;min-width:250px;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+  .ticket::before,.ticket::after{content:"";position:absolute;top:56%;width:22px;height:22px;border-radius:50%;background:var(--green)}
+  .ticket::before{left:-11px}.ticket::after{right:-11px}
+  .ticket .k{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+  .ticket .d{font:400 38px/1.05 var(--display);color:var(--green);margin:6px 0 14px}
+  .ticket .s{border-top:2px dashed var(--line);padding-top:12px;font-weight:700;font-size:15px}
+  .ticket .s span{display:block;font-weight:500;color:var(--ink-2);font-size:14px}
+
+  /* pantry */
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:22px 18px 14px}
+  .slot{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+  .jar{border:0;background:none;cursor:pointer;padding:6px 6px 0;display:flex;flex-direction:column;align-items:center;border-radius:12px}
+  .jar svg{width:min(130px,100%);height:auto;transition:transform .3s cubic-bezier(.3,1.5,.5,1);overflow:visible}
+  .jar:hover svg,.jar:focus-visible svg{transform:translateY(-8px) rotate(-2deg)}
+  .plank{height:13px;border-radius:4px;margin-top:-5px;background:linear-gradient(var(--wood),var(--wood-2));box-shadow:0 8px 12px rgba(120,80,30,.14);position:relative}
+  .slot:first-child .plank{border-radius:12px 4px 4px 12px}
+  .slot:last-child .plank{border-radius:4px 12px 12px 4px}
+  .cap{text-align:center;padding:14px 4px 6px}
+  .cap b{display:block;font-weight:800}
+  .cap span{font-size:13px;color:var(--ink-2)}
+  .fill{transform-box:fill-box;transform-origin:50% 100%}
+  .anim .fill{animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+  /* forms */
+  label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+  .field{margin-bottom:16px}
+  input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:48px}
+  textarea{min-height:84px;resize:vertical}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .btn{border:0;background:var(--green);color:var(--cream);padding:12px 22px;min-height:48px;border-radius:999px;cursor:pointer;font-weight:800;transition:transform .15s,background .15s}
+  .btn:hover{background:#0b3a33}
+  .btn:active{transform:translateY(1px)}
+  .btn.butter{background:var(--butter);color:var(--green)}
+  .btn.butter:hover{background:#f1cd5b}
+  .btn.ghost{background:none;color:var(--green);border:1.5px solid var(--green)}
+  .btn.ghost:hover{background:var(--sage)}
+  .btn.no{background:none;color:var(--tomato);border:1.5px solid var(--tomato)}
+  .btn.no:hover{background:var(--tomato-soft)}
+  .btn.sm{padding:8px 16px;min-height:44px;font-size:14px}
+  .linkbtn{border:0;background:none;color:var(--tomato);font-weight:800;cursor:pointer;padding:4px 0;min-height:32px;font-size:14px}
+  .linkbtn:hover{text-decoration:underline}
+  .pill{border:1.5px solid var(--green);background:none;color:var(--green);border-radius:999px;padding:5px 12px;min-height:36px;font:800 12px var(--body);cursor:pointer;margin-left:6px}
+  .pill:hover{background:var(--sage)}
+  #team tr:hover td{background:#FBF7EE}
+  .hint{background:var(--butter-soft);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;color:#6b4a07}
+  .hint.bad{background:var(--tomato-soft);color:var(--tomato)}
+  .hint.good{background:var(--sage);color:var(--green)}
+
+  /* request flow */
+  fieldset.types{border:0;padding:0;margin:0 0 16px;min-width:0}
+  fieldset.types legend{font-weight:700;font-size:14px;margin-bottom:8px;padding:0}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  label.tchip{position:relative;display:block;margin:0}
+  .tchip input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+  .tchip span{display:block;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;line-height:1.25;transition:border-color .15s,background .15s}
+  .tchip b{display:block;font-size:14px}
+  .tchip i{font-style:normal;font-size:12.5px;color:var(--ink-2);font-weight:600}
+  .tchip:hover span{border-color:var(--green-2)}
+  .tchip input:checked + span{border-color:var(--green);background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--green)}
+  .tchip input:focus-visible + span{outline:3px solid var(--butter);outline-offset:2px;box-shadow:0 0 0 5px var(--green)}
+  .tchip input:disabled,.tchip input:disabled + span{cursor:not-allowed}
+  .tchip input:disabled + span{opacity:.5}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 18px}
+  .pre{border:1.5px dashed #CDBF9F;background:none;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:13px;color:var(--ink-2);cursor:pointer}
+  .pre:hover{border-color:var(--green);color:var(--green);background:var(--sage)}
+  input[aria-invalid="true"]{border-color:var(--tomato);background:#FFF8F6}
+  .summary-box{border-radius:14px;padding:14px 16px;background:var(--butter-soft);color:#6b4a07;font-weight:700;font-size:14px}
+  .summary-box.good{background:var(--sage);color:var(--ink)}
+  .summary-box.bad{background:var(--tomato-soft);color:var(--tomato)}
+  .sb-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .sb-n{font:400 26px/1 var(--display);color:var(--green)}
+  .sb-sub{font-weight:700;font-size:14px;color:var(--ink-2)}
+  .sb-dots{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 8px}
+  .sb-dots i{width:12px;height:12px;border-radius:50%;background:#fff;opacity:.9}
+  .sb-dots i.on{background:var(--c);opacity:1}
+  .sb-dots i.use{background:transparent;border:2px dashed var(--tomato)}
+  .sb-line{font-weight:700;font-size:13.5px;color:var(--ink-2)}
+  .done{text-align:center;padding:22px 6px}
+  .done:focus{outline:0}
+  .done .tick{width:68px;height:68px;border-radius:50%;background:var(--green);color:var(--butter);display:grid;place-items:center;margin:0 auto 16px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+  .done .tick svg{width:32px;height:32px}
+  .done h3{font-size:26px}
+  .done p{margin:10px auto 20px;max-width:36ch;color:var(--ink-2)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+  .req.flash{animation:flash 2.4s ease-out;border-radius:12px}
+  @keyframes flash{0%,40%{background:var(--butter-soft)}100%{background:transparent}}
+  .confirmrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;grid-column:1/-1;padding-top:6px;font-size:14px;font-weight:700}
+  .err{color:var(--tomato);font-weight:700;font-size:14px;margin-top:8px;min-height:20px}
+
+  /* requests */
+  .req{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+  .req:first-child{border-top:0;padding-top:0}
+  .req .t{font-weight:800}
+  .req .d{font-size:14px;color:var(--ink-2);grid-column:1/-1}
+  .req .why{font-size:14px;color:var(--tomato);font-weight:700;grid-column:1/-1}
+  .chip{display:inline-block;font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;white-space:nowrap;align-self:start}
+  .chip.pending{background:var(--butter-soft);color:var(--honey)}
+  .chip.approved{background:var(--sage);color:var(--green)}
+  .chip.rejected{background:var(--tomato-soft);color:var(--tomato)}
+  .empty{padding:24px 0;text-align:center;color:var(--ink-2)}
+
+  /* wall calendar */
+  .wall{border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+  .wall-top{background:var(--tomato);color:#fff;padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:relative}
+  .wall-top::before,.wall-top::after{content:"";position:absolute;top:-9px;width:14px;height:22px;border-radius:7px;background:var(--cream);border:2px solid var(--line)}
+  .wall-top::before{left:22%}.wall-top::after{right:22%}
+  .wall-top h2{color:#fff;font-size:28px;min-width:190px;text-align:center}
+  .mnav{display:flex;align-items:center;gap:6px}
+  .mnav button{border:0;background:rgba(255,255,255,.2);color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:20px;font-weight:800}
+  .mnav button:hover{background:rgba(255,255,255,.34)}
+  .wall-sum{font:500 13px var(--mono)}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr)}
+  .cal .wd{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);padding:12px 10px 8px;border-bottom:1px solid var(--line)}
+  .cell{min-height:94px;padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:var(--paper)}
+  .cell:nth-child(7n){border-right:0}
+  .cell.blank,.cell.wknd{background:#FBF7EE}
+  .cell .dn{font:400 18px/1 var(--display)}
+  .cell.wknd .dn{color:var(--ink-2)}
+  .cell.today{box-shadow:inset 0 0 0 3px var(--butter)}
+  .cell.today .dn::after{content:" today";font:500 11px var(--mono);color:var(--honey)}
+  .tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;width:max-content;max-width:100%}
+  .tag.ok{background:var(--sage);color:var(--green)}
+  .tag.late{background:var(--butter-soft);color:var(--honey)}
+  .tag.leave{background:var(--tomato-soft);color:var(--tomato)}
+  .tag.wfh{background:#fff;color:var(--green-2);border:1.5px solid var(--green-2)}
+  .tag.pend{background:#fff;color:var(--honey);border:1.5px dashed var(--honey)}
+  .tag.hol{background:#E7DDF6;color:#5B3E96}
+  .tag.miss{background:#fff;color:var(--tomato);border:1.5px solid var(--tomato)}
+  .punch{font:400 11.5px var(--mono);color:var(--ink-2)}
+  .readout{margin:0;padding:14px 26px;background:var(--cream);font:500 13px var(--mono);color:var(--ink-2);min-height:48px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;padding:14px 26px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--line)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  .mstats div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .mstats b{display:block;font:400 26px var(--display);color:var(--green)}
+  .mstats span{font-size:13px;color:var(--ink-2)}
+
+  /* hr */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .rule-note{margin:12px 4px 0;color:var(--ink-2);font-size:14px}
+  .st{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;border:1.5px solid var(--green-2);color:var(--green-2);background:#fff;white-space:nowrap}
+  .st.pb{border-color:#8A5A00;color:#8A5A00;background:#FFF6DC}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+  .stat b{display:block;font:400 34px/1 var(--display);color:var(--green);margin-bottom:6px}
+  .stat.warn b{color:var(--tomato)}
+  .stat span{font-size:13px;color:var(--ink-2);font-weight:700}
+  .tabs{display:flex;gap:6px;margin:26px 0 18px;flex-wrap:wrap}
+  .tabs button{border:1.5px solid var(--line);background:var(--paper);padding:10px 20px;min-height:44px;border-radius:999px;font-weight:800;cursor:pointer;color:var(--ink-2)}
+  .tabs button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--cream)}
+  .tabs .badge{display:inline-block;background:var(--butter);color:var(--green);border-radius:999px;font-size:12px;padding:0 8px;margin-left:6px}
+  .qrow{padding:16px 0;border-top:1px solid var(--line)}
+  .qrow:first-child{border-top:0;padding-top:0}
+  .qmain{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .qwho{display:flex;gap:12px;align-items:center;flex:1 1 260px;min-width:0}
+  .av{width:36px;height:36px;border-radius:50%;background:var(--sage);color:var(--green);font-weight:800;display:grid;place-items:center;font-size:13px;flex:none}
+  .clash{margin-top:10px}
+  .declinebox{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .declinebox input{flex:1 1 220px}
+  .log{list-style:none;margin:0;padding:0}
+  .log li{padding:10px 0;border-top:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:12px}
+  .log li:first-child{border-top:0}
+
+  .out{overflow-x:auto}
+  .outgrid{display:grid;grid-template-columns:150px repeat(15,minmax(30px,1fr));min-width:700px;gap:3px;align-items:center}
+  .outgrid .h{text-align:center;font:500 11px var(--mono);color:var(--ink-2);line-height:1.2;padding-bottom:4px}
+  .outgrid .h b{display:block;font-weight:500;color:var(--muted,#8a948f)}
+  .outgrid .h.td{color:var(--green);font-weight:700}
+  .outgrid .n{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+  .oc{height:30px;border-radius:7px;background:#F4EEDF}
+  .oc.wk{background:transparent;border:1px dashed var(--line)}
+  .oc.hl{background:#E7DDF6}
+  .oc.lv{background:var(--tomato)}
+  .oc.wf{background:#fff;border:2px solid var(--green-2)}
+  .oc.pd{background:repeating-linear-gradient(135deg,var(--butter-soft) 0 5px,#fff 5px 9px);border:1.5px dashed var(--honey)}
+  .oc.sum{background:none;text-align:center;font:500 12px/30px var(--mono);color:var(--ink-2)}
+
+  .drop{display:block;border:2px dashed var(--green-2);border-radius:var(--r);padding:26px;text-align:center;background:#fff;cursor:pointer;transition:background .2s}
+  .drop:hover,.drop.over{background:var(--butter-soft);border-color:var(--honey)}
+  .drop strong{display:block;font:400 18px var(--display);margin-bottom:4px}
+  .drop input{display:none}
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .summary div{background:var(--sage);border-radius:12px;padding:12px 14px}
+  .summary b{display:block;font:400 26px var(--display);color:var(--green)}
+  .summary span{font-size:13px;color:var(--ink-2)}
+  table{width:100%;border-collapse:collapse}
+  th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);text-align:left;padding:0 12px 10px 0;white-space:nowrap}
+  td{padding:12px 12px 12px 0;border-top:1px solid var(--line);vertical-align:middle}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .tbl{overflow-x:auto}
+  .person{display:flex;align-items:center;gap:10px}
+  details.fold{border:1.5px dashed var(--line);border-radius:var(--r);padding:16px 20px;margin-top:18px;background:var(--paper)}
+  details.fold summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}
+
+  /* gate */
+  dialog{border:0;border-radius:24px;padding:34px;width:min(420px,92vw);background:var(--paper);box-shadow:0 30px 80px rgba(15,74,65,.3)}
+  dialog::backdrop{background:rgba(15,74,65,.55)}
+  dialog h2{margin-bottom:6px}
+  .gcal{display:inline-flex;align-items:center;min-height:44px;color:var(--green);font-weight:800;font-size:14px}
+  .calbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--sage);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;font-weight:700}
+  #apply{padding:0;margin:0 0 0 auto;width:min(520px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border-radius:28px 0 0 28px;overflow:hidden}
+  #apply[open]{display:flex;flex-direction:column;animation:sheet-in .32s cubic-bezier(.2,.8,.3,1)}
+  @keyframes sheet-in{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+  .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:26px 28px 20px;background:var(--green);color:#FAF4E8}
+  .sheet-head h2{font-size:30px;margin:0 0 4px}
+  .sheet-head .hand{color:var(--butter)}
+  .sheet-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:inherit;display:grid;place-items:center;cursor:pointer}
+  .sheet-x:hover{background:rgba(255,255,255,.24)}
+  .sheet-x svg{width:20px;height:20px}
+  .sheet-body{flex:1;min-height:0;overflow-y:auto;padding:24px 28px 0;overscroll-behavior:contain}
+  .sheet-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;margin:18px -28px 0;padding:14px 28px calc(14px + env(safe-area-inset-bottom));background:var(--paper);border-top:1.5px solid var(--line)}
+  .sheet-foot .btn[type=submit]{flex:1}
+  #apply .pre{min-height:44px}
+  body:has(#apply[open]){overflow:hidden}
+  @media (max-width:600px){
+    #apply{margin:auto 0 0;width:100vw;height:94dvh;border-radius:26px 26px 0 0}
+    @keyframes sheet-in{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+    .sheet-head{padding:18px 20px 14px}.sheet-head h2{font-size:25px}
+    .sheet-body{padding:18px 20px 0}.sheet-foot{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+  }
+  .pw{position:relative}
+  .pw button{position:absolute;right:6px;top:6px;border:0;background:none;min-height:36px;padding:0 12px;cursor:pointer;font-weight:800;color:var(--green);border-radius:8px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:var(--cream);padding:14px 22px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;font-weight:700;z-index:20;width:max-content;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media (max-width:980px){
+    .g-2{grid-template-columns:1fr}
+    .shelf{grid-template-columns:repeat(3,1fr);row-gap:10px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .mstats{grid-template-columns:repeat(2,1fr)}
+    .top{padding:10px 16px}
+    .nav{margin-left:0;order:3;width:100%}
+    .me{margin-left:auto}
+    main{padding:18px 16px 60px}
+    .hero{padding:28px 24px}
+    .card{padding:20px}
+    .ticket{transform:rotate(-1.5deg)}
+  }
+  @media (max-width:640px){
+    .top{position:static;gap:10px}
+    .logo{height:42px}
+    .me .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .shelf{grid-template-columns:repeat(3,1fr);padding:16px 6px 8px}
+    .cap b{font-size:13px}
+    .cap span{font-size:12px}
+    .cell{min-height:58px;padding:6px 3px;align-items:center}
+    .cell .punch{display:none}
+    .cell .tag{font-size:0;padding:0;width:10px;height:10px;border-radius:50%;border:0}
+    .cell .tag.wfh{border:3px solid var(--green-2);background:#fff;width:12px;height:12px}
+    .cell .tag.pend{border:2px dashed var(--honey);width:12px;height:12px}
+    .cell .tag.miss{border:2px solid var(--tomato);width:12px;height:12px}
+    .cell.today .dn::after{content:""}
+    .cal .wd{padding:10px 2px 6px;text-align:center;font-size:10px;letter-spacing:0}
+    .wall-top{padding:16px}
+    .wall-top h2{min-width:0}
+    .row2,.summary{grid-template-columns:1fr}
+    .readout,.legend{padding-left:16px;padding-right:16px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img class="logo" src="assets/snackible.png" alt="Snackible — Mu(n)ch Better">
+  <nav class="nav" aria-label="Sections">
+    <button type="button" data-view="me" aria-current="page">My space</button>
+    <button type="button" data-view="hr" id="hr-nav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path id="lock-arc" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      HR desk
+    </button>
+  </nav>
+  <label class="me" id="me-wrap" for="who"><span class="lbl">Signed in as</span> <select id="who"></select></label>
+</header>
+
+<main>
+<!-- ============ MY SPACE ============ -->
+<section id="view-me">
+  <div class="hero">
+    <div>
+      <div class="date" id="today-label"></div>
+      <h1 id="greet"></h1>
+      <p id="greet-sub"></p>
+      <div class="actions"><button class="btn butter" type="button" id="jump-form">Apply for leave</button></div>
+    </div>
+    <div class="ticket" id="ticket" aria-live="polite"></div>
+  </div>
+
+  <div class="section">
+    <div class="head"><div><h2>Your pantry</h2><div class="hand">what's left in the jars</div></div><span class="small">Tap a jar to apply for that kind</span></div>
+    <div class="shelf anim" id="shelf"></div>
+    <p class="rule-note" id="rule-note"></p>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <div class="head"><div><h2>Your requests</h2><span class="small" id="req-count"></span></div><button class="btn sm" type="button" data-apply>Apply for leave</button></div>
+      <div id="my-requests"></div>
+    </div>
+  </div>
+
+  <div class="wall section">
+    <div class="wall-top">
+      <div class="mnav"><button type="button" id="m-prev" aria-label="Previous month">‹</button><h2 id="reg-month" aria-live="polite"></h2><button type="button" id="m-next" aria-label="Next month">›</button></div>
+      <span class="wall-sum" id="reg-sum"></span>
+    </div>
+    <div class="cal" id="cal" role="grid" aria-label="Attendance calendar"></div>
+    <div class="legend">
+      <span><span class="tag ok">On time</span></span><span><span class="tag late">Late</span></span><span><span class="tag leave">Leave</span></span><span><span class="tag wfh">WFH</span></span><span><span class="tag hol">Holiday</span></span><span><span class="tag miss">No punch</span></span><span><span class="tag pend">Pending</span></span>
+    </div>
+    <p class="readout" id="readout">Tap or hover a day to see its punches.</p>
+  </div>
+  <div class="mstats" id="mstats"></div>
+</section>
+
+<!-- ============ HR DESK ============ -->
+<section id="view-hr" hidden>
+  <div class="head" style="margin-bottom:22px">
+    <div><div class="small mono" style="text-transform:uppercase;letter-spacing:.1em">Snackible · HR</div>
+      <h1 style="font:400 clamp(30px,4vw,44px)/1.1 var(--display);margin-top:8px">HR desk</h1></div>
+    <button class="btn ghost sm" type="button" id="lock">Lock HR desk</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs" role="tablist" aria-label="HR sections">
+    <button role="tab" type="button" data-tab="approvals" aria-selected="true">Approvals <span class="badge" id="tab-badge">0</span></button>
+    <button role="tab" type="button" data-tab="out" aria-selected="false">Who's out</button>
+    <button role="tab" type="button" data-tab="att" aria-selected="false">Attendance upload</button>
+    <button role="tab" type="button" data-tab="team" aria-selected="false">Team</button>
+  </div>
+
+  <div id="tab-approvals" role="tabpanel">
+    <div class="card"><div class="head"><h2>Waiting for your answer</h2></div><div class="calbar"><span id="cal-status"></span><button class="btn ghost sm" type="button" id="cal-sync" hidden>Sync now</button></div><div id="queue"></div></div>
+    <div class="card section"><div class="head"><h2>Recent decisions</h2></div><ul class="log" id="log"></ul></div>
+  </div>
+
+  <div id="tab-out" role="tabpanel" hidden>
+    <div class="card">
+      <div class="head"><h2>Who's out, next two weeks</h2><span class="small">Approved and pending, so you can spot clashes</span></div>
+      <div class="out"><div class="outgrid" id="outgrid"></div></div>
+      <div class="legend" style="padding:16px 0 0;border:0"><span><i class="oc lv" style="width:18px;height:12px;display:inline-block"></i>Leave</span><span><i class="oc wf" style="width:18px;height:12px;display:inline-block"></i>WFH</span><span><i class="oc pd" style="width:18px;height:12px;display:inline-block"></i>Waiting on you</span><span><i class="oc hl" style="width:18px;height:12px;display:inline-block"></i>Holiday</span></div>
+    </div>
+  </div>
+
+  <div id="tab-att" role="tabpanel" hidden>
+    <div class="grid g-2">
+      <div class="card">
+        <div class="head"><h2>Monthly biometric upload</h2><span class="small">.csv</span></div>
+        <p class="small" style="margin:0 0 14px">Needs an employee column (<span class="mono">employee_id</span> or <span class="mono">name</span>) and either <span class="mono">date, in_time, out_time</span> or one <span class="mono">timestamp</span> per punch. Dates like 2026-12-01 or 01/12/2026 both work.</p>
+        <label class="drop" id="drop" for="file-in"><strong>Drop the biometric export here</strong><span class="small">or click to choose the file</span><input type="file" id="file-in" accept=".csv"></label>
+        <div class="err" id="bio-err" role="alert"></div>
+        <div style="margin-top:10px"><button class="btn ghost sm" type="button" id="bio-sample">Download a sample file to try</button></div>
+      </div>
+      <div class="card" id="review-card">
+        <div class="head"><h2>Before you publish</h2></div>
+        <div id="review"><div class="empty">Choose a file and we'll show what we found here.</div></div>
+      </div>
+    </div>
+    <div class="card section">
+      <div class="head"><h2>Published months</h2>
+        <label class="small" style="margin:0;display:flex;align-items:center;gap:8px;font-weight:700">Late after <input type="time" id="late-after" style="width:auto;min-height:40px;padding:6px 10px"></label></div>
+      <div id="uploads"></div>
+    </div>
+  </div>
+
+  <div id="tab-team" role="tabpanel" hidden>
+    <div class="card">
+      <div class="head">
+        <div class="mnav" style="color:var(--ink)"><button type="button" id="h-prev" aria-label="Previous month" style="background:var(--sage);color:var(--green)">‹</button><h2 id="hr-month" style="min-width:170px;text-align:center"></h2><button type="button" id="h-next" aria-label="Next month" style="background:var(--sage);color:var(--green)">›</button></div>
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+          <div style="width:min(240px,100%)"><label for="search" class="small" style="font-weight:700;margin-bottom:4px">Find someone</label><input type="search" id="search" placeholder="Name or team"></div>
+          <button class="btn ghost sm" type="button" id="export">Download month (.csv)</button>
+        </div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Person</th><th>Team</th><th>Status</th><th>Date of birth</th><th>Date of joining</th><th>Time in company</th><th class="num">Present</th><th class="num">Late</th><th class="num">Avg in</th><th class="num" title="Work from home days used this month">WFH this month</th><th class="num" title="Leaves left of those earned this year">Leave left / earned</th><th class="num">Comp offs</th></tr></thead>
+        <tbody id="team"></tbody></table></div>
+      <details class="fold">
+        <summary>Update the team list</summary>
+        <p class="small" style="margin:12px 0">Import a .csv. Columns: <span class="mono">id, biometric_no, name, designation, dob, joining_date, email, comp_left</span>. Only <span class="mono">name</span> is required. Dates look like 2026-01-31 or 31/01/2026. Leave is worked out from the joining date. This replaces the current list, requests and attendance.</p>
+        <label class="drop" for="emp-in" style="padding:18px"><strong>Import team list</strong><span class="small">.csv</span><input type="file" id="emp-in" accept=".csv"></label>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost sm" type="button" id="tpl">Download template</button><button class="btn ghost sm" type="button" id="reset-sample">Reset team and clear data</button></div>
+        <div class="err" id="emp-err" role="alert"></div>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="apply" aria-labelledby="apply-title">
+  <div class="sheet-head"><div><h2 id="apply-title">Apply for leave</h2><div class="hand">HR approves every request</div></div><button type="button" class="sheet-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-body">
+      <form id="req-form" novalidate>
+        <fieldset class="types"><legend>What kind?</legend><div class="chips" id="type-chips"></div></fieldset>
+        <div class="row2">
+          <div class="field"><label for="r-from">From</label><input type="date" id="r-from"></div>
+          <div class="field"><label for="r-to">To</label><input type="date" id="r-to"></div>
+        </div>
+        <div class="presets" role="group" aria-label="Quick dates"><button type="button" class="pre" data-pre="today">Today</button><button type="button" class="pre" data-pre="tomorrow">Next working day</button><button type="button" class="pre" data-pre="nextweek">Next week, Mon–Fri</button></div>
+        <div class="field"><label for="r-reason" id="r-reason-lbl">Anything HR should know?</label><textarea id="r-reason"></textarea></div>
+        <div class="summary-box" id="r-calc" aria-live="polite"></div>
+        <div class="sheet-foot"><button class="btn ghost" type="button" data-close>Not now</button><button class="btn" type="submit">Send to HR</button></div>
+      </form>
+      <div class="done" id="req-done" hidden tabindex="-1"></div>
+  </div>
+</dialog>
+
+<dialog id="gate" aria-labelledby="gate-title">
+  <form id="gate-form" novalidate>
+    <h2 id="gate-title">HR desk is locked</h2>
+    <p class="small" style="margin:0 0 18px">Enter the HR password to approve leave and upload attendance.</p>
+    <div class="field"><label for="pw">Password</label>
+      <div class="pw"><input type="password" id="pw" autocomplete="off" aria-describedby="pw-err"><button type="button" id="pw-toggle" aria-label="Show password">Show</button></div>
+      <div class="err" id="pw-err" role="alert"></div></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" type="button" id="gate-cancel">Not now</button><button class="btn" type="submit">Unlock HR desk</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  /* ================= config & helpers ================= */
+  const dayStart = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  let TODAY = dayStart(), TODAY_S = '';
+    const TYPE  = {leave:'Leave', wfh:'Work from home', comp:'Comp off'};
+  const SHORT = {leave:'Leave', wfh:'WFH', comp:'Comp off'};
+  const COLOR = {leave:'#0F4A41', wfh:'#2D6A5E', comp:'#E3B72B'};
+  let HOL = {}; // loaded from the server
+
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const pad = n => String(n).padStart(2,'0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const pd = s => new Date(s+'T00:00');
+  const isWk = d => d.getDay()%6===0;
+  const isWork = d => !isWk(d) && !HOL[iso(d)];
+  const countDays = (a,b) => { let n=0; for(let d=pd(a); d<=pd(b); d.setDate(d.getDate()+1)) if(isWork(d)) n++; return n; };
+  const fmtD = s => pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const range = r => r.from===r.to ? fmtD(r.from) : `${fmtD(r.from)} – ${fmtD(r.to)}`;
+  const monthLabel = ym => new Date(ym+'-01T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const shiftYM = (ym,n) => { const d = new Date(ym+'-01T00:00'); d.setMonth(d.getMonth()+n); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
+  const toMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+  const fromMin = v => `${pad(Math.floor(v/60))}:${pad(Math.round(v%60))}`;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const initials = n => n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  const ovl = (a,b) => a.from<=b.to && b.from<=a.to;
+  const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._h); toast._h=setTimeout(()=>t.classList.remove('show'),2800); };
+  const bal = (t,u) => ({t,u});
+  const left = b => b.t - b.u;
+  const fmt = n => Number.isInteger(n) ? String(n) : (Math.round(n*10)/10).toString();
+  const longDate = s => s ? pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+  const wfhUsedIn = (e, ym) => { const last = iso(new Date(+ym.slice(0,4), +ym.slice(5,7), 0)), first = ym+'-01';
+    return S.requests.filter(r=>r.emp===e.id && r.type==='wfh' && r.status!=='rejected').reduce((n,r) => { const a = r.from>first?r.from:first, b = r.to<last?r.to:last; return n + (a<=b ? countDays(a,b) : 0); }, 0); };
+
+  /* ================= state ================= */
+  let S = {employees:[], requests:[], attendance:{}, uploads:[], log:[], settings:{lateAfter:'09:15'}};
+  /* ---- server API ---- */
+  async function api(method, url, body){
+    let r; try { r = await fetch(url, {method, headers:{'Content-Type':'application/json','X-Snk':'1'}, body: body===undefined ? undefined : JSON.stringify(body)}); }
+    catch(e){ throw new Error("Can't reach the server. Check your connection and try again."); }
+    let data = {}; try { data = await r.json(); } catch(e){}
+    if(r.status===401 && url!=='/api/admin/login') lockOut();
+    if(!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+    return data;
+  }
+  async function load(){
+    const d = await api('GET', '/api/state');
+    HOL = d.holidays || {}; TODAY = dayStart(); TODAY_S = iso(TODAY);
+    S = {employees:d.employees, requests:d.requests, attendance:d.attendance, uploads:d.uploads, log:d.log, settings:d.settings, calendar:d.calendar || {}, rules:d.rules || {}};
+    if(!meId || !emp(meId)) meId = S.employees[0] && S.employees[0].id;
+  }
+  const fail = e => toast(e.message || 'Something went wrong. Try again.');
+  const mutate = async (fn) => { try { await fn(); await load(); renderAll(); return true; } catch(e){ fail(e); try { await load(); renderAll(); } catch(_){} return false; } };
+  let meId = '', myYM = '2026-12', hrYM = '2026-12', hrTab = 'approvals', decliningId = null, jarsAnimated = false, bioDraft = null;
+  const emp = id => S.employees.find(e => e.id === id);
+  const ME = () => emp(meId) || S.employees[0];
+  const available = (e,t) => t==='comp' ? e.comp : left(e[t]);
+  const canPick = (e,t) => t==='wfh' || available(e,t) > 0; // WFH resets every month, so it is always worth asking
+  const chip = s => `<span class="chip ${s}">${{pending:'Waiting on HR',approved:'Approved',rejected:'Declined'}[s]}</span>`;
+
+  function stats(empId, ym){
+    const m = S.attendance[ym] && S.attendance[ym][empId]; if(!m) return null;
+    const days = Object.keys(m); if(!days.length) return {present:0, late:0, avgIn:null, avgHours:null};
+    const lim = toMin(S.settings.lateAfter); let late=0, inSum=0, hrs=0, hn=0;
+    days.forEach(d => { const p=m[d], i=toMin(p.in); inSum+=i; if(i>lim) late++; if(p.out){ hrs+=toMin(p.out)-i; hn++; } });
+    return {present:days.length, late, avgIn:inSum/days.length, avgHours: hn ? hrs/60/hn : null};
+  }
+
+  /* ================= MY SPACE ================= */
+  function nextBreak(e){
+    const c = [];
+    Object.entries(HOL).forEach(([d,n]) => { if(d>=TODAY_S && !isWk(pd(d))) c.push({d,n}); });
+    S.requests.filter(r=>r.emp===e.id && r.status==='approved' && r.type!=='wfh' && r.to>=TODAY_S).forEach(r => c.push({d:r.from<TODAY_S?TODAY_S:r.from, n:TYPE[r.type]}));
+    c.sort((a,b)=>a.d<b.d?-1:1); return c[0]||null;
+  }
+  function renderHero(){
+    const e = ME(), h = new Date().getHours();
+    $('#today-label').textContent = TODAY.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    $('#greet').textContent = `${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${e.name.split(' ')[0]}.`;
+    const mine = S.requests.filter(r=>r.emp===e.id);
+    const pend = mine.filter(r=>r.status==='pending').length;
+    const last = mine.filter(r=>r.decided && r.decided>1).sort((a,b)=>b.decided-a.decided)[0];
+    $('#greet-sub').textContent = last ? `HR ${last.status==='approved'?'approved':'declined'} your ${TYPE[last.type].toLowerCase()} for ${range(last)}.${pend?` ${pend} more waiting.`:''}`
+      : pend ? `${pend} request${pend>1?'s are':' is'} waiting on HR. Everything else is in order.` : `You're all caught up. Here's what's left in your jars.`;
+    const nb = nextBreak(e), t = $('#ticket');
+    if(nb){ const dd = Math.round((pd(nb.d)-TODAY)/864e5), dt = pd(nb.d);
+      t.innerHTML = `<div class="k">Your next break</div><div class="d">${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">${esc(nb.n)}<span>${dd===0?'today':dd===1?'tomorrow':`in ${dd} days`}</span></div>`;
+    } else t.innerHTML = `<div class="k">Your next break</div><div class="d">Not booked</div><div class="s">Apply for leave<span>You've earned it</span></div>`;
+  }
+
+  const BODY = 'M26 28H94a10 10 0 0 1 10 10V128a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16V38a10 10 0 0 1 10-10Z';
+  function jar(k, n, of, unit, i){
+    const frac = Math.max(0, Math.min(1, of ? n/of : n/Math.max(n,4))), h = 116*frac, y = 144-h, c = COLOR[k];
+    const crumbs = [[30,.3],[52,.6],[74,.2],[90,.75],[44,.85]].map(([x,f],j)=>`<circle cx="${x+ (j%2?4:-2)}" cy="${y+ 10 + f*Math.max(0,h-22)}" r="${2+(j%3)}" fill="#fff" opacity=".28"/>`).join('');
+    return `<svg viewBox="0 0 120 150" aria-hidden="true">
+      <defs><clipPath id="cp-${k}"><path d="${BODY}"/></clipPath></defs>
+      <path d="${BODY}" fill="#fff" fill-opacity=".7"/>
+      ${h>0?`<g clip-path="url(#cp-${k})"><g class="fill" style="animation-delay:${i*120}ms"><rect x="14" y="${y}" width="92" height="${h+2}" fill="${c}"/><ellipse cx="60" cy="${y}" rx="46" ry="4" fill="#fff" opacity=".3"/>${crumbs}</g></g>`:''}
+      <path d="${BODY}" fill="none" stroke="#D8CBAE" stroke-width="3"/>
+      <rect x="34" y="14" width="52" height="16" rx="3" fill="#fff" stroke="#D8CBAE" stroke-width="3"/>
+      <rect x="28" y="2" width="64" height="16" rx="6" fill="${c}"/>
+      <rect x="30" y="64" width="60" height="50" rx="9" fill="#FFFDF8" stroke="#E9DFCA" stroke-width="2"/>
+      <text x="60" y="94" text-anchor="middle" style="font:400 28px var(--display);fill:#0F4A41">${n}</text>
+      <text x="60" y="107" text-anchor="middle" style="font:800 9px var(--body);fill:#556560">${unit}</text></svg>`;
+  }
+  function renderShelf(){
+    const e = ME();
+    const items = [['leave','Leave',left(e.leave),e.leave.t],['wfh','WFH this month',left(e.wfh),e.wfh.t],['comp','Comp offs',e.comp,null]];
+    const shelf = $('#shelf'); shelf.classList.toggle('anim', !jarsAnimated); jarsAnimated = true;
+    shelf.innerHTML = items.map(([k,lbl,n,of],i) => `<div class="slot"><button type="button" class="jar" data-type="${k}" aria-label="${lbl}: ${fmt(n)} ${of?'of '+fmt(of)+(k==='leave'?' earned':'')+' left':'available'}. Apply for ${lbl.toLowerCase()}">${jar(k,fmt(n),of,of?'left':'available',i)}<div class="plank" style="width:100%"></div></button><div class="cap"><b>${lbl}</b><span>${of?(k==='leave'?`${fmt(n)} left of ${fmt(of)} earned`:`${fmt(n)} of ${fmt(of)} left`):`${fmt(n)} earned`}</span></div></div>`).join('');
+    const yr = TODAY_S.slice(0,4), mo = new Date().toLocaleDateString('en-GB',{month:'long'});
+    $('#rule-note').textContent = (e.status==='probation' ? `On probation until ${longDate(e.probationEnds)}, earning ${fmt(e.rate)} leave a month, then 2.5 a month.` : `Full time, earning ${fmt(e.rate)} leaves a month.`)
+      + ` You've earned ${fmt(e.leave.t)} in ${yr} and taken ${fmt(e.leave.u)}. WFH is ${fmt(e.wfh.t)} day a month${e.tenure ? `. With Snackible for ${e.tenure}.` : '.'}`;
+  }
+  $('#shelf').addEventListener('click', ev => { const b = ev.target.closest('.jar'); if(!b) return;
+    if(!canPick(ME(), b.dataset.type)){ toast('That jar is empty. Pick another kind.'); return; }
+    reqType = b.dataset.type; openApply(); });
+
+  function gcalLink(r){
+    const end = pd(r.to); end.setDate(end.getDate()+1);
+    return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action:'TEMPLATE', text:TYPE[r.type], dates:`${r.from.replace(/-/g,'')}/${iso(end).replace(/-/g,'')}`}).toString().replace(/&/g,'&amp;');
+  }
+  function renderMyRequests(){
+    const mine = S.requests.filter(r=>r.emp===ME().id).sort((a,b)=>b.id-a.id);
+    $('#req-count').textContent = mine.length ? `${mine.length} so far` : '';
+    $('#my-requests').innerHTML = mine.length ? mine.map(r => `<div class="req${r.id===lastSentId?' flash':''}"><div class="t">${TYPE[r.type]}</div>${chip(r.status)}
+      <div class="d">${range(r)} · ${r.days} day${r.days>1?'s':''}${r.reason?` · “${esc(r.reason)}”`:''}</div>
+      ${r.status==='rejected' && r.note ? `<div class="why">HR: ${esc(r.note)}</div>`:''}
+      ${r.status==='approved' && r.to>=TODAY_S ? `<div><a class="gcal" href="${gcalLink(r)}" target="_blank" rel="noopener noreferrer">Add to Google Calendar</a></div>`:''}
+      ${r.status==='pending' ? (cancelingId===r.id
+        ? `<div class="confirmrow">Cancel this request? <button class="btn sm no" data-cancel-yes="${r.id}">Yes, cancel it</button><button class="btn sm ghost" data-cancel-no="1">Keep it</button></div>`
+        : `<div><button class="linkbtn" data-cancel="${r.id}">Cancel request</button></div>`) : ''}</div>`).join('')
+      : `<div class="empty">Nothing asked for yet.<br>Pick a jar or a type to send your first request.</div>`;
+  }
+  $('#my-requests').addEventListener('click', ev => {
+    const ask = ev.target.closest('[data-cancel]'), yes = ev.target.closest('[data-cancel-yes]'), no = ev.target.closest('[data-cancel-no]');
+    if(ask){ cancelingId = +ask.dataset.cancel; renderMyRequests(); }
+    else if(no){ cancelingId = null; renderMyRequests(); }
+    else if(yes){ cancelingId = null; mutate(() => api('DELETE', `/api/requests/${yes.dataset.cancelYes}`)).then(ok => ok && toast('Request cancelled')); }
+  });
+
+  function renderCalendar(){
+    const e = ME(), [y,m] = myYM.split('-').map(Number), first = new Date(y,m-1,1), days = new Date(y,m,0).getDate(), off = (first.getDay()+6)%7;
+    $('#reg-month').textContent = monthLabel(myYM);
+    const att = S.attendance[myYM] && S.attendance[myYM][e.id], hasData = !!(S.attendance[myYM] && Object.keys(S.attendance[myYM]).length);
+    const byDate = {};
+    S.requests.filter(r=>r.emp===e.id && r.status!=='rejected').forEach(r => { for(let d=pd(r.from); d<=pd(r.to); d.setDate(d.getDate()+1)) byDate[iso(d)] = r; });
+    let html = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="wd" role="columnheader">${d}</div>`).join('') + '<div class="cell blank" aria-hidden="true"></div>'.repeat(off);
+    const lim = toMin(S.settings.lateAfter), focusKey = myYM===TODAY_S.slice(0,7) ? TODAY_S : `${myYM}-01`; let present=0, late=0, leave=0, wfh=0, miss=0;
+    for(let i=1;i<=days;i++){
+      const d = new Date(y,m-1,i), key = iso(d), wk = isWk(d), past = d<=TODAY, r = byDate[key], p = att && att[key], hol = HOL[key];
+      let cls='cell', tag='', punch='', info='';
+      if(wk){ cls+=' wknd'; info=`${key} · Weekend`; }
+      else if(p){ const isL = toMin(p.in)>lim; tag = isL?`<span class="tag late">Late</span>`:`<span class="tag ok">On time</span>`; punch = `<span class="punch">${p.in}${p.out?'–'+p.out:''}</span>`;
+        info = `${key} · in ${p.in}${p.out?`, out ${p.out}`:''}${isL?' · late':''}${r&&r.status==='approved'&&r.type!=='wfh'?' · approved leave overridden by attendance':''}`; present++; if(isL) late++; }
+      else if(hol){ tag=`<span class="tag hol">${esc(hol)}</span>`; info=`${key} · ${hol}`; }
+      else if(r && r.status==='approved' && r.type==='wfh'){ tag=`<span class="tag wfh">WFH</span>`; info=`${key} · Working from home`; if(past) wfh++; }
+      else if(r && r.status==='approved'){ tag=`<span class="tag leave">${SHORT[r.type]}</span>`; info=`${key} · ${TYPE[r.type]}`; if(past) leave++; }
+      else if(r && r.status==='pending'){ tag=`<span class="tag pend">Pending</span>`; info=`${key} · ${TYPE[r.type]}, waiting on HR`; }
+      else if(past && hasData){ tag=`<span class="tag miss">No punch</span>`; info=`${key} · No punch found in the upload`; miss++; }
+      else info = `${key} · ${past?'No attendance uploaded':'Upcoming'}`;
+      if(key===TODAY_S) cls+=' today';
+      html += `<div class="${cls}" tabindex="${key===focusKey?0:-1}" role="gridcell" data-info="${esc(info)}" aria-label="${esc(info)}"><span class="dn">${i}</span>${tag}${punch}</div>`;
+    }
+    $('#cal').innerHTML = html;
+    $('#reg-sum').textContent = hasData ? `${present} present · ${late} late · ${leave} leave · ${wfh} WFH` : 'No attendance uploaded for this month';
+    const st = stats(e.id, myYM);
+    $('#mstats').innerHTML = st ? [[st.present,'days present'],[st.late,'late arrivals'],[st.avgIn!=null?fromMin(st.avgIn):'—','average arrival'],[st.avgHours!=null?st.avgHours.toFixed(1)+' h':'—','average day']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('') : '';
+  }
+  $('#m-prev').addEventListener('click', () => { myYM = shiftYM(myYM,-1); renderCalendar(); });
+  $('#m-next').addEventListener('click', () => { myYM = shiftYM(myYM,1); renderCalendar(); });
+  const showInfo = ev => { const c = ev.target.closest('.cell[data-info]'); if(c) $('#readout').textContent = c.dataset.info; };
+  ['mouseover','focusin','click'].forEach(ev => $('#cal').addEventListener(ev, showInfo));
+  $('#cal').addEventListener('keydown', ev => {
+    const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[ev.key];
+    if(step===undefined && ev.key!=='Home' && ev.key!=='End') return;
+    const cells = $$('#cal .cell[data-info]'), i = cells.indexOf(document.activeElement); if(i<0) return;
+    const n = ev.key==='Home' ? 0 : ev.key==='End' ? cells.length-1 : Math.max(0, Math.min(cells.length-1, i+step));
+    ev.preventDefault(); cells.forEach(c => c.tabIndex = -1); cells[n].tabIndex = 0; cells[n].focus();
+  });
+
+  let reqType = 'leave', lastSentId = null, cancelingId = null;
+  const TYPE_ORDER = ['leave','wfh','comp'];
+  function renderTypes(){
+    const e = ME();
+    if(!canPick(e,reqType)){ const ok = TYPE_ORDER.find(k => canPick(e,k)); if(ok) reqType = ok; }
+    $('#type-chips').innerHTML = TYPE_ORDER.map(k => { const a = available(e,k), off = !canPick(e,k);
+      return `<label class="tchip"><input type="radio" name="rtype" value="${k}" ${k===reqType?'checked':''} ${off?'disabled':''}><span><b>${TYPE[k]}</b><i>${off ? 'None left' : fmt(a) + (k==='comp' ? ' available' : k==='wfh' ? ' left this month' : ' left')}</i></span></label>`; }).join('');
+    $('#r-reason-lbl').innerHTML = reqType==='comp' ? 'Which extra day did you work? <span class="small" style="font-weight:500">(helps HR approve faster)</span>' : 'Anything HR should know? <span class="small" style="font-weight:500">(optional)</span>';
+    $('#r-reason').placeholder = reqType==='comp' ? 'e.g. Saturday 28 Nov, month-end dispatch' : reqType==='leave' ? 'Sick, family, travel… share only what you are comfortable with' : '';
+  }
+  $('#type-chips').addEventListener('change', ev => { if(ev.target.name!=='rtype') return; reqType = ev.target.value; renderTypes(); renderCalc(); const c = $('#type-chips input:checked'); if(c) c.focus(); });
+
+  function checkRequest(){
+    const f=$('#r-from').value, t=$('#r-to').value, type=reqType, e=ME();
+    if(!f || !t) return {empty:true};
+    if(t<f) return {bad:'Your end date is before your start date.', field:'to'};
+    const earliest = type==='leave' ? iso(new Date(TODAY.getTime()-7*864e5)) : TODAY_S;
+    if(f<earliest) return {bad: type==='leave' ? 'Leave can be logged up to 7 days after the fact. Those dates are earlier than that.' : 'Those dates are in the past. Pick today or later.', field:'from'};
+    let n=0, wk=0; const hols=[];
+    for(let d=pd(f); d<=pd(t); d.setDate(d.getDate()+1)){ if(isWk(d)) wk++; else if(HOL[iso(d)]) hols.push(HOL[iso(d)]); else n++; }
+    if(n===0) return {bad:'Those dates are all weekend or holiday, so nothing would be used.', field:'from'};
+    const clash = S.requests.find(r=>r.emp===e.id && r.status!=='rejected' && ovl(r,{from:f,to:t}));
+    if(clash) return {bad:`You already have ${TYPE[clash.type].toLowerCase()} on ${range(clash)}.`, field:'from'};
+    let before = available(e,type), after = before - n;
+    if(type==='wfh'){
+      const mo = ym => new Date(ym+'-01T00:00').toLocaleDateString('en-GB',{month:'long'}); let d0 = pd(f), first = true;
+      for(let d = new Date(d0.getFullYear(), d0.getMonth(), 1); d <= pd(t); d.setMonth(d.getMonth()+1)){ const ym = `${d.getFullYear()}-${pad(d.getMonth()+1)}`, a = f>ym+'-01'?f:ym+'-01', lastD = iso(new Date(d.getFullYear(), d.getMonth()+1, 0)), b = t<lastD?t:lastD, want = countDays(a,b), used = wfhUsedIn(e,ym);
+        if(first){ before = e.wfh.t - used; after = before - want; first = false; }
+        if(want + used > e.wfh.t) return {bad: used ? `You already have WFH in ${mo(ym)}. The limit is ${e.wfh.t} day a month.` : `WFH is ${e.wfh.t} day a month, so ${mo(ym)} cannot take ${want}.`, field:'to'}; }
+    } else if(after<0) return {bad:`That's ${n} working day${n>1?'s':''}, but you only have ${fmt(before)} left.`, field:'to'};
+    const mates = S.employees.filter(o => o.id!==e.id && o.dept && o.dept===e.dept && S.requests.some(r => r.emp===o.id && r.status==='approved' && r.type!=='wfh' && ovl(r,{from:f,to:t}))).length;
+    return {n, wk, hols, before, after, f, t, mates};
+  }
+  function renderCalc(){
+    const c = checkRequest(), b = $('#r-calc'), e = ME();
+    $('#r-from').removeAttribute('aria-invalid'); $('#r-to').removeAttribute('aria-invalid');
+    if(c.empty){ b.className = 'summary-box'; b.textContent = "Pick your dates, or use a shortcut, and we'll count the working days."; return c; }
+    if(c.bad){ b.className = 'summary-box bad'; b.textContent = c.bad; $(c.field==='to' ? '#r-to' : '#r-from').setAttribute('aria-invalid','true'); return c; }
+    const of = reqType==='comp' ? Math.max(c.before,4) : e[reqType].t;
+    const dots = Array.from({length:Math.min(Math.ceil(of),24)}, (_,i) => `<i class="${i < c.after ? 'on' : i < c.before ? 'use' : ''}"></i>`).join('');
+    const skip = [c.wk ? `${c.wk} weekend day${c.wk>1?'s':''}` : '', ...c.hols].filter(Boolean);
+    b.className = 'summary-box good';
+    b.innerHTML = `<div class="sb-top"><span class="sb-n">${c.n} working day${c.n>1?'s':''}</span><span class="sb-sub">${esc(range({from:c.f,to:c.t}))}</span></div>
+      <div class="sb-dots" style="--c:${COLOR[reqType]}" aria-hidden="true">${dots}</div>
+      <div class="sb-line">${TYPE[reqType]}: ${fmt(c.before)} → ${fmt(c.after)} left${skip.length ? ` · Skips ${esc(skip.join(', '))}` : ''}</div>
+      ${c.mates ? `<div class="sb-line" style="margin-top:6px;color:var(--honey)">Heads up: ${c.mates} teammate${c.mates>1?'s are':' is'} already off then.</div>` : ''}`;
+    return c;
+  }
+  function closeDone(){ $('#req-done').hidden = true; $('#req-form').hidden = false; }
+  function showDone(r){
+    $('#req-form').hidden = true; const d = $('#req-done'); d.hidden = false;
+    d.innerHTML = `<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Sent to HR</h3><p>${esc(TYPE[r.type])}, ${esc(range(r))} · ${r.days} working day${r.days>1?'s':''}. You'll see their answer under Your requests.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" id="done-again">Apply for another</button><button class="btn ghost" type="button" id="done-see">See my requests</button></div>`;
+    d.focus();
+  }
+  $('#req-done').addEventListener('click', ev => {
+    if(ev.target.id==='done-again'){ closeDone(); $('#r-from').focus(); }
+    else if(ev.target.id==='done-see'){ $('#apply').close(); $('#my-requests').scrollIntoView({behavior:'smooth', block:'center'}); }
+  });
+  $('#req-form').addEventListener('submit', ev => {
+    ev.preventDefault(); const c = renderCalc();
+    if(c.empty){ $('#r-from').setAttribute('aria-invalid','true'); $('#r-calc').className = 'summary-box bad'; $('#r-calc').textContent = 'Pick your dates first.'; $('#r-from').focus(); return; }
+    if(c.bad){ $(c.field==='to' ? '#r-to' : '#r-from').focus(); return; }
+    const btn = ev.submitter || $('#req-form .btn'); btn.disabled = true;
+    const payload = {emp:ME().id, type:reqType, from:c.f, to:c.t, reason:$('#r-reason').value.trim()};
+    api('POST', '/api/requests', payload).then(async res => { lastSentId = res.id; ev.target.reset(); await load(); renderAll(); showDone({type:payload.type, from:payload.from, to:payload.to, days:res.days}); setTimeout(() => { lastSentId = null; }, 2600); })
+      .catch(e => { load().then(renderAll).catch(()=>{}).finally(() => { const box = $('#r-calc'); box.className = 'summary-box bad'; box.textContent = e.message; }); }).finally(() => { btn.disabled = false; });
+  });
+  $('.presets').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-pre]'); if(!b) return; const d = new Date(TODAY); let f, t;
+    if(b.dataset.pre==='today'){ f = t = iso(d); }
+    else if(b.dataset.pre==='tomorrow'){ do { d.setDate(d.getDate()+1); } while(!isWork(d)); f = t = iso(d); }
+    else { d.setDate(d.getDate() + (((8 - d.getDay()) % 7) || 7)); f = iso(d); d.setDate(d.getDate()+4); t = iso(d); }
+    $('#r-from').value = f; $('#r-to').value = t; $('#r-to').min = f; renderCalc();
+  });
+  $('#r-from').addEventListener('input', () => { const f=$('#r-from'), t=$('#r-to'); t.min = f.value; if(f.value && (!t.value || t.value<f.value)) t.value = f.value; });
+  ['#r-from','#r-to'].forEach(s => $(s).addEventListener('input', renderCalc));
+  function openApply(){
+    closeDone(); renderTypes(); renderCalc();
+    const d = $('#apply'); if(!d.open) d.showModal();
+    $('.sheet-body').scrollTop = 0; const c = $('#type-chips input:checked'); if(c) c.focus({preventScroll:true});
+  }
+  $('#jump-form').addEventListener('click', openApply);
+  $$('[data-apply]').forEach(b => b.addEventListener('click', openApply));
+  $('#apply').addEventListener('click', ev => { if(ev.target.id==='apply' || ev.target.closest('[data-close]')) $('#apply').close(); });
+  $('#who').addEventListener('change', e => { meId = e.target.value; cancelingId = null; closeDone(); renderMe(); });
+  function renderPicker(){ $('#who').innerHTML = S.employees.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join(''); $('#who').value = ME().id; }
+  function renderMe(){ renderHero(); renderShelf(); renderMyRequests(); renderCalendar(); renderTypes(); renderCalc(); }
+
+  /* ================= HR DESK ================= */
+  const pendingList = () => S.requests.filter(r=>r.status==='pending' && emp(r.emp));
+  function renderStats(){
+    const out = S.requests.filter(r=>r.status==='approved' && r.type!=='wfh' && r.from<=TODAY_S && TODAY_S<=r.to).length;
+    const wfh = S.requests.filter(r=>r.status==='approved' && r.type==='wfh' && r.from<=TODAY_S && TODAY_S<=r.to).length;
+    const lateN = S.employees.reduce((a,e)=>{ const s = stats(e.id,hrYM); return a + (s?s.late:0); },0);
+    const p = pendingList().length;
+    $('#stats').innerHTML = [[p,'waiting on you',p?'warn':''],[out,'out today',''],[wfh,'working from home today',''],[lateN,`late arrivals, ${monthLabel(hrYM).split(' ')[0]}`,''],[S.employees.length,'people','']].map(([n,l,c])=>`<div class="stat ${c}"><b>${n}</b><span>${l}</span></div>`).join('');
+    $('#tab-badge').textContent = p; $('#tab-badge').hidden = !p;
+  }
+  function renderQueue(){
+    const list = pendingList().sort((a,b)=>a.id-b.id);
+    $('#queue').innerHTML = list.length ? list.map(r => {
+      const e = emp(r.emp), a = available(e,r.type);
+      const clashes = r.type==='wfh' ? [] : S.requests.filter(o=>o.id!==r.id && o.emp!==r.emp && o.status==='approved' && o.type!=='wfh' && emp(o.emp) && emp(o.emp).dept===e.dept && ovl(o,r));
+      return `<div class="qrow"><div class="qmain">
+        <div class="qwho"><div class="av">${esc(initials(e.name))}</div><div style="min-width:0">
+          <div style="font-weight:800">${esc(e.name)} <span class="small" style="font-weight:500">· ${esc(e.dept||'')}</span></div>
+          <div class="small">${TYPE[r.type]} · ${range(r)} · ${r.days} day${r.days>1?'s':''} · has ${a} left</div>
+          ${r.reason?`<div class="small">“${esc(r.reason)}”</div>`:''}</div></div>
+        ${decliningId===r.id ? '' : `<div style="display:flex;gap:8px"><button class="btn sm" data-act="approve" data-id="${r.id}">Approve</button><button class="btn sm no" data-act="decline" data-id="${r.id}">Decline</button></div>`}</div>
+        ${clashes.length ? `<div class="hint clash">${clashes.map(c=>esc(emp(c.emp).name.split(' ')[0])).join(', ')} from ${esc(e.dept)} ${clashes.length>1?'are':'is'} also off ${range(clashes[0])}.</div>` : (r.type==='wfh'?'':`<div class="hint good clash">No one else in ${esc(e.dept||'the team')} is off then.</div>`)}
+        ${a < r.days ? `<div class="hint bad clash">This is more than ${esc(e.name.split(' ')[0])} has left (${a}).</div>` : ''}
+        ${decliningId===r.id ? `<div class="declinebox"><input id="why" placeholder="Reason, shown to ${esc(e.name.split(' ')[0])} (optional)" aria-label="Reason for declining"><button class="btn sm no" data-act="confirm-decline" data-id="${r.id}">Decline request</button><button class="btn sm ghost" data-act="back">Back</button></div>`:''}
+      </div>`;
+    }).join('') : `<div class="empty">No requests waiting. Enjoy the quiet.</div>`;
+    $('#log').innerHTML = S.log.length ? S.log.slice(0,8).map(l=>`<li><span>${esc(l.text)}</span><span class="small">${esc(l.at)}</span></li>`).join('') : `<li class="small">Decisions will show up here.</li>`;
+  }
+  $('#queue').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-act]'); if(!b) return;
+    const act = b.dataset.act, r = S.requests.find(x=>x.id===+b.dataset.id), e = r && emp(r.emp);
+    if(act==='back'){ decliningId=null; return renderHR(); }
+    if(!r || !e) return;
+    if(act==='decline'){ decliningId=r.id; renderQueue(); const w=$('#why'); if(w) w.focus(); return; }
+    const first = e.name.split(' ')[0];
+    if(act==='approve'){
+      if(available(e,r.type) < r.days){ toast(`${first} doesn't have enough left. Decline it, or ask for fewer days.`); return; }
+      b.disabled = true; let res; mutate(async () => { res = await api('POST', `/api/requests/${r.id}/approve`); }).then(ok => ok && toast(res.calendar && res.calendar.failed ? `Approved for ${first}, but the calendar didn't update.` : `Approved for ${first}${res.calendar && res.calendar.added ? ' and added to the calendar' : ''}`)); return;
+    }
+    if(act==='confirm-decline'){ const note = ($('#why').value||'').trim(); b.disabled = true; decliningId = null; mutate(() => api('POST', `/api/requests/${r.id}/decline`, {note})).then(ok => ok && toast(`Declined. ${first} will see it in their space.`)); return; }
+  });
+
+  function renderOut(){
+    const days = Array.from({length:15}, (_,i) => { const d = new Date(TODAY); d.setDate(d.getDate()+i); return d; });
+    const cellFor = (e,d) => { const k = iso(d); if(isWk(d)) return ['wk','']; if(HOL[k]) return ['hl',HOL[k]];
+      const r = S.requests.find(r=>r.emp===e.id && r.status!=='rejected' && r.from<=k && k<=r.to);
+      return r ? [r.status==='pending'?'pd':r.type==='wfh'?'wf':'lv', `${TYPE[r.type]}${r.status==='pending'?' (waiting)':''}`] : ['','']; };
+    let html = '<div></div>' + days.map((d,i)=>`<div class="h ${i===0?'td':''}"><b>${'SMTWTFS'[d.getDay()]}</b>${d.getDate()}</div>`).join('');
+    S.employees.forEach(e => { html += `<div class="n" title="${esc(e.name)}">${esc(e.name)}</div>` + days.map(d=>{ const [c,t]=cellFor(e,d); return `<div class="oc ${c}" title="${esc(e.name+' · '+(t||'In'))+' · '+iso(d)}"></div>`; }).join(''); });
+    html += '<div class="n small">Out</div>' + days.map(d => { const k=iso(d); const n = isWk(d)||HOL[k] ? '' : S.requests.filter(r=>r.status==='approved' && r.type!=='wfh' && emp(r.emp) && r.from<=k && k<=r.to).length; return `<div class="oc sum">${n||''}</div>`; }).join('');
+    $('#outgrid').innerHTML = html;
+  }
+
+  /* biometric parsing */
+  function parseCSV(text){
+    const rows=[]; let row=[], cur='', q=false;
+    for(let i=0;i<text.length;i++){ const c=text[i];
+      if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+      else if(c==='"') q=true; else if(c===','){ row.push(cur); cur=''; }
+      else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(cur); cur=''; if(row.some(x=>x.trim())) rows.push(row); row=[]; }
+      else cur+=c; }
+    row.push(cur); if(row.some(x=>x.trim())) rows.push(row); return rows;
+  }
+  const ALIAS = {id:['employee_id','emp_id','empid','id','employee_code','emp_code','code','user_id'], name:['name','employee_name','employee','emp_name'],
+    date:['date','punch_date','attendance_date','day'], in:['in','in_time','intime','check_in','checkin','first_in','punch_in'], out:['out','out_time','outtime','check_out','checkout','last_out','punch_out'],
+    bio:['biometric_no','biometric_id','bio_no','biometric','device_id','enroll_no'], ts:['timestamp','datetime','date_time','punch_time','punch_datetime']};
+  function pDate(s){ s=(s||'').trim(); let m;
+    if(m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/)) return ok(m[1],m[2],m[3]);
+    if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/)) return ok(m[3],m[2],m[1]);
+    return null; function ok(y,mo,d){ return (+mo<1||+mo>12||+d<1||+d>31) ? null : `${y}-${pad(+mo)}-${pad(+d)}`; } }
+  function pTime(s){ const m=(s||'').match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]m)?/i); if(!m) return null; let h=+m[1]; const mi=+m[2];
+    if(m[3]){ const pm=m[3].toLowerCase()==='pm'; if(pm&&h<12) h+=12; if(!pm&&h===12) h=0; } return (h>23||mi>59) ? null : `${pad(h)}:${pad(mi)}`; }
+  function parseBio(text){
+    const rows = parseCSV(text.replace(/^﻿/,''));
+    if(rows.length<2) return {error:'That file has no rows. Add a header row and at least one punch.'};
+    const head = rows[0].map(h=>h.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')), find = l => head.findIndex(h=>l.includes(h));
+    const ci = {bio:find(ALIAS.bio), id:find(ALIAS.id), name:find(ALIAS.name), date:find(ALIAS.date), in:find(ALIAS.in), out:find(ALIAS.out), ts:find(ALIAS.ts)};
+    if(ci.id<0 && ci.name<0 && ci.bio<0) return {error:'We need an employee column. Add one called biometric_no, employee_id or name.'};
+    if(ci.ts<0 && (ci.date<0 || ci.in<0)) return {error:'We need date and in_time columns, or one timestamp column per punch.'};
+    const byId = new Map(S.employees.map(e=>[e.id.toLowerCase(),e])), byName = new Map(S.employees.map(e=>[e.name.toLowerCase(),e])), byBio = new Map(S.employees.filter(e=>e.bio!=null).map(e=>[String(e.bio),e]));
+    const map = new Map(), unknown = new Set(); let bad = 0, total = 0; const preview = [];
+    rows.slice(1).forEach(r => { total++;
+      const nz = v => v.replace(/^0+(?=\d)/,''), bv = ci.bio>-1 ? nz((r[ci.bio]||'').trim()) : '', idv = ci.id>-1 ? (r[ci.id]||'').trim() : '', nm = ci.name>-1 ? (r[ci.name]||'').trim() : '';
+      const e = (bv && byBio.get(bv)) || (idv && (byId.get(idv.toLowerCase()) || byBio.get(nz(idv)))) || (nm && byName.get(nm.toLowerCase()));
+      if(!e){ if(bv||idv||nm) unknown.add(bv||idv||nm); else bad++; return; }
+      let date, tin, tout=null;
+      if(ci.ts>-1 && (ci.in<0 || !(r[ci.in]||'').trim())){ const raw=r[ci.ts]||''; date=pDate(raw); tin=pTime(raw.replace(/^\s*\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}/,'')); }
+      else { date=pDate(r[ci.date]); tin=pTime(r[ci.in]); tout = ci.out>-1 ? pTime(r[ci.out]) : null; }
+      if(!date || !tin){ bad++; return; }
+      const k = e.id+'|'+date, cur = map.get(k);
+      if(!cur) map.set(k,{emp:e.id,date,times:[tin,...(tout?[tout]:[])]}); else cur.times.push(tin,...(tout?[tout]:[]));
+      if(preview.length<5) preview.push([e.name,date,tin,tout||'—']);
+    });
+    const byMonth = {}; let punches = 0; const people = new Set();
+    map.forEach(v => { const t = v.times.slice().sort(), ym = v.date.slice(0,7); (byMonth[ym] ||= {}); (byMonth[ym][v.emp] ||= {});
+      byMonth[ym][v.emp][v.date] = {in:t[0], out:t.length>1 ? t[t.length-1] : ''}; punches++; people.add(v.emp); });
+    if(!punches) return {error:'None of the rows matched anyone on your team list. Check the employee IDs or names.', unknown:[...unknown]};
+    return {byMonth, punches, people:people.size, unknown:[...unknown], bad, total, preview};
+  }
+  function showFile(file){
+    $('#bio-err').textContent='';
+    if(!/\.csv$/i.test(file.name)){ $('#bio-err').textContent='Please export the biometric data as .csv and try again.'; return; }
+    const fr = new FileReader();
+    fr.onload = () => { const res = parseBio(String(fr.result));
+      if(res.error){ bioDraft=null; $('#bio-err').textContent=res.error; renderReview(); return; }
+      bioDraft = {...res, file:file.name}; renderReview(); toast('File read. Check the summary, then publish.'); };
+    fr.readAsText(file);
+  }
+  function renderReview(){
+    const d = bioDraft, box = $('#review');
+    if(!d){ box.innerHTML = `<div class="empty">Choose a file and we'll show what we found here.</div>`; return; }
+    const months = Object.keys(d.byMonth).sort();
+    box.innerHTML = `<div class="summary"><div><b>${d.punches}</b><span>days of punches</span></div><div><b>${d.people}</b><span>people matched</span></div><div><b>${months.length}</b><span>month${months.length>1?'s':''}: ${months.map(m=>monthLabel(m).split(' ')[0].slice(0,3)).join(', ')}</span></div></div>
+      ${d.unknown.length?`<div class="hint clash" style="margin-bottom:10px">${d.unknown.length} ID${d.unknown.length>1?'s are':' is'} not on your team list and will be skipped: ${esc(d.unknown.slice(0,5).join(', '))}${d.unknown.length>5?'…':''}</div>`:''}
+      ${d.bad?`<div class="hint bad" style="margin-bottom:10px">${d.bad} row${d.bad>1?'s have':' has'} a date or time we couldn't read and will be skipped.</div>`:''}
+      <p class="small" style="margin:14px 0">Publishing replaces these people's punches for ${months.map(monthLabel).join(', ')}, including days marked as leave.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px"><button class="btn" type="button" id="publish">Publish attendance</button><button class="btn ghost" type="button" id="discard">Discard</button></div>
+      <div class="small" style="font-weight:800;margin-bottom:6px">First few rows we read</div>
+      <div class="tbl"><table><thead><tr><th>Person</th><th>Date</th><th>In</th><th>Out</th></tr></thead><tbody>${d.preview.map(p=>`<tr>${p.map((c,i)=>`<td class="${i?'num':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  $('#review').addEventListener('click', ev => {
+    if(ev.target.id==='discard'){ bioDraft=null; renderReview(); return; }
+    if(ev.target.id!=='publish' || !bioDraft) return;
+    const d = bioDraft, months = Object.keys(d.byMonth).sort(), last = months[months.length-1]; ev.target.disabled = true;
+    mutate(() => api('POST', '/api/attendance', {file:d.file, byMonth:d.byMonth})).then(ok => { if(!ok){ ev.target.disabled = false; return; } myYM = hrYM = last; bioDraft = null; renderAll(); toast(`Published ${monthLabel(last)}. Everyone can see it now.`); });
+  });
+  const drop = $('#drop');
+  $('#file-in').addEventListener('change', e => { if(e.target.files[0]) showFile(e.target.files[0]); e.target.value=''; });
+  [['dragenter','dragover'],['dragleave','drop']].forEach((evs,i)=>evs.forEach(ev=>drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.toggle('over', i===0); })));
+  drop.addEventListener('drop', e => { const f=e.dataTransfer.files[0]; if(f) showFile(f); });
+  $('#bio-sample').addEventListener('click', () => {
+    const lines = ['biometric_no,name,date,in_time,out_time'];
+    S.employees.forEach((e,k) => { for(let d=2; d<=30; d++){ const dt = new Date(2026,10,d); if(!isWork(dt)) continue; if((d*3+k)%11===0) continue;
+      const inM = 540+((d*7+k*5)%24), outM = 1085+((d*11+k*3)%45); lines.push(`${e.bio ?? ''},${e.name},${pad(d)}/11/2026,${fromMin(inM)},${fromMin(outM)}`); } });
+    download('sample-biometric-nov-2026.csv', lines.join('\n')+'\n');
+  });
+  function download(name, text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),500); }
+  $('#late-after').addEventListener('change', e => { if(e.target.value){ const v = e.target.value; mutate(() => api('PUT', '/api/settings', {lateAfter:v})).then(ok => ok && toast(`Late now means after ${v}`)); } });
+  function renderUploads(){
+    $('#late-after').value = S.settings.lateAfter;
+    const ups = S.uploads.slice().reverse();
+    $('#uploads').innerHTML = ups.length ? `<div class="tbl"><table><thead><tr><th>Month</th><th>File</th><th class="num">People</th><th class="num">Days</th><th>Published</th></tr></thead><tbody>${ups.map(u=>`<tr><td><strong>${monthLabel(u.ym)}</strong></td><td class="small">${esc(u.file)}</td><td class="num">${u.people}</td><td class="num">${u.rows}</td><td class="small">${esc(u.at)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">Nothing published yet. Upload the first month above.</div>`;
+  }
+
+  function renderTeam(){
+    $('#hr-month').textContent = monthLabel(hrYM);
+    const q = $('#search').value.trim().toLowerCase();
+    const list = S.employees.filter(e => !q || e.name.toLowerCase().includes(q) || (e.dept||'').toLowerCase().includes(q));
+    $('#team').innerHTML = list.length ? list.map(e => { const s = stats(e.id,hrYM); return `<tr>
+      <td><div class="person"><div class="av">${esc(initials(e.name))}</div><div><strong>${esc(e.name)}</strong><div class="small">${esc(e.title||"")}<span class="mono"> · ${esc(e.id)}</span></div></div></div></td>
+      <td>${esc(e.dept||'—')}</td><td><span class="st ${e.status==='probation'?'pb':''}">${e.status==='probation'?'Probation':'Full time'}</span>${e.status==='probation'?`<div class="small">until ${esc(longDate(e.probationEnds))}</div>`:''}</td><td class="small">${esc(longDate(e.dob))}</td><td class="small">${esc(longDate(e.joined))}</td><td>${esc(e.tenure||'—')}</td><td class="num">${s?s.present:'—'}</td><td class="num" style="${s&&s.late?'color:var(--honey);font-weight:700':''}">${s?s.late:'—'}</td>
+      <td class="num">${s&&s.avgIn!=null?fromMin(s.avgIn):'—'}</td><td class="num">${e.wfh.u} / ${e.wfh.t}</td><td class="num">${fmt(left(e.leave))} / ${fmt(e.leave.t)}</td>
+      <td class="num">${e.comp} <button class="pill" data-grant="${esc(e.id)}" aria-label="Give ${esc(e.name)} a comp off">+ Add</button></td></tr>`; }).join('') : `<tr><td colspan="12" class="empty">Nobody matches “${esc(q)}”.</td></tr>`;
+  }
+  $('#search').addEventListener('input', renderTeam);
+  $('#export').addEventListener('click', () => {
+    const lines = ['id,name,designation,department,status,date_of_birth,date_of_joining,time_in_company,present,late,avg_in,wfh_used_this_month,leave_earned,leave_left,comp_left'];
+    S.employees.forEach(e => { const s = stats(e.id,hrYM);
+      lines.push([e.id,e.name,e.title||'',e.dept||'',e.status==='probation'?'Probation':'Full time',e.dob,e.joined,e.tenure,s?s.present:'',s?s.late:'',s&&s.avgIn!=null?fromMin(s.avgIn):'',e.wfh.u,e.leave.t,left(e.leave),e.comp].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')); });
+    download(`attendance-${hrYM}.csv`, lines.join('\n')+'\n'); toast(`Downloaded ${monthLabel(hrYM)}`);
+  });
+  $('#team').addEventListener('click', ev => { const b = ev.target.closest('[data-grant]'); if(!b) return; const e = emp(b.dataset.grant); if(!e) return; b.disabled = true; mutate(() => api('POST', `/api/employees/${encodeURIComponent(e.id)}/comp`)).then(ok => { if(ok){ const n = emp(e.id).comp; toast(`${e.name.split(' ')[0]} now has ${n} comp off${n>1?'s':''}`); } }); });
+  $('#h-prev').addEventListener('click', () => { hrYM = shiftYM(hrYM,-1); renderTeam(); renderStats(); });
+  $('#h-next').addEventListener('click', () => { hrYM = shiftYM(hrYM,1); renderTeam(); renderStats(); });
+
+  /* team import */
+  function importPeople(text){
+    const err = $('#emp-err'); err.textContent='';
+    const rows = parseCSV(text.replace(/^﻿/,'')); if(rows.length<2){ err.textContent='That file has no people in it. Add a header row and at least one person.'; return; }
+    const head = rows[0].map(h=>h.trim().toLowerCase().replace(/\s+/g,'_'));
+    if(!head.includes('name')){ err.textContent='We need a column called "name". Download the template to see the format.'; return; }
+    const val = (r,k) => head.indexOf(k)>-1 ? (r[head.indexOf(k)]||'').trim() : '';
+    const alias = {bio:['biometric_no','biometric','bio'], title:['designation','title'], dob:['dob','date_of_birth'], joined:['joining_date','date_of_joining','joined']};
+    const keys = ['id','name','email','department','dept','comp_left'];
+    const people = rows.slice(1).filter(r=>val(r,'name')).map(r => { const o = {}; keys.forEach(k => { o[k] = val(r,k); }); Object.entries(alias).forEach(([k,names]) => { o[k] = names.map(n => val(r,n)).find(Boolean) || ''; }); o.department = o.department || o.dept; return o; });
+    if(!people.length){ err.textContent='No rows had a name. Check the file and try again.'; return; }
+    if(!confirm(`Replace the whole team with these ${people.length} people? Existing requests and attendance will be cleared.`)) return;
+    mutate(() => api('POST', '/api/employees/import', {people})).then(ok => { if(ok){ meId = S.employees[0].id; myYM = hrYM = TODAY_S.slice(0,7); renderAll(); toast(`Imported ${people.length} people`); } });
+  }
+  $('#emp-in').addEventListener('change', e => { const f=e.target.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>importPeople(String(fr.result)); fr.readAsText(f); e.target.value=''; });
+  $('#tpl').addEventListener('click', () => download('snackible-team-template.csv','id,biometric_no,name,designation,dob,joining_date,email,comp_left\nSN-101,14,Asha Iyer,Brand Manager,1995-03-21,2024-06-03,asha@example.com,0\n'));
+  $('#reset-sample').addEventListener('click', () => { if(!confirm('Reset to the original team list? This clears all requests, balances used and attendance.')) return; $('#emp-err').textContent=''; mutate(() => api('POST', '/api/reset')).then(ok => { if(ok){ meId = S.employees[0].id; myYM = hrYM = TODAY_S.slice(0,7); renderAll(); toast('Team reset'); } }); });
+
+  /* tabs */
+  function setTab(t){ hrTab = t; $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab===t)); ['approvals','out','att','team'].forEach(k => $('#tab-'+k).hidden = k!==t); }
+  $$('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+  function renderCalStatus(){
+    const on = S.calendar && S.calendar.connected, waiting = S.requests.filter(r=>r.status==='approved' && !r.onCalendar && r.to>=TODAY_S).length;
+    $('#cal-status').textContent = !on ? 'Team Google Calendar is not connected yet. Setup steps are in the README.'
+      : waiting ? `${waiting} approved ${waiting>1?'leaves are':'leave is'} not on the team calendar yet.` : 'Team Google Calendar is up to date.';
+    $('#cal-sync').hidden = !(on && waiting);
+  }
+  $('#cal-sync').addEventListener('click', async ev => {
+    const b = ev.target; b.disabled = true; let res;
+    await mutate(async () => { res = await api('POST', '/api/calendar/sync'); });
+    b.disabled = false; if(res) toast(res.error || `Added ${res.added} to the team calendar`);
+  });
+  function renderHR(){ renderCalStatus(); renderStats(); renderQueue(); renderOut(); renderUploads(); renderReview(); renderTeam(); }
+  function renderAll(){ renderPicker(); renderMe(); renderHR(); }
+
+  /* ================= gate & nav ================= */
+  const gate = $('#gate'), pw = $('#pw');
+  let unlocked = false;
+  const setUnlocked = v => { unlocked = v; paintLock(); };
+  function lockOut(){ if(!unlocked) return; setUnlocked(false); $('#view-hr').hidden = true; go('me'); toast('HR desk locked. Sign in again to continue.'); }
+  function paintLock(){ $('#lock-arc').setAttribute('d', unlocked ? 'M8 10V7a4 4 0 0 1 7.5-2' : 'M8 10V7a4 4 0 0 1 8 0v3'); $('#hr-nav').setAttribute('aria-label', unlocked ? 'HR desk (unlocked)' : 'HR desk (locked)'); }
+  function go(view){
+    if(view==='hr' && !unlocked){ pw.value=''; $('#pw-err').textContent=''; pw.type='password'; $('#pw-toggle').textContent='Show'; gate.showModal(); pw.focus(); return; }
+    $('#view-me').hidden = view!=='me'; $('#view-hr').hidden = view!=='hr'; $('#me-wrap').hidden = view!=='me';
+    $$('.nav button').forEach(b => b.dataset.view===view ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+    window.scrollTo({top:0});
+  }
+  $$('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+  $('#gate-form').addEventListener('submit', async ev => { ev.preventDefault(); const sb = ev.submitter; if(sb) sb.disabled = true;
+    try { await api('POST', '/api/admin/login', {password:pw.value}); setUnlocked(true); pw.value=''; gate.close(); go('hr'); toast('HR desk unlocked'); }
+    catch(e){ $('#pw-err').textContent = e.message; pw.select(); }
+    finally { if(sb) sb.disabled = false; } });
+  $('#gate-cancel').addEventListener('click', () => gate.close());
+  $('#pw-toggle').addEventListener('click', () => { const s = pw.type==='password'; pw.type = s?'text':'password'; $('#pw-toggle').textContent = s?'Hide':'Show'; $('#pw-toggle').setAttribute('aria-label', s?'Hide password':'Show password'); pw.focus(); });
+  $('#lock').addEventListener('click', () => { api('POST', '/api/admin/logout').catch(()=>{}); setUnlocked(false); go('me'); toast('HR desk locked'); });
+
+  setTab('approvals'); go('me'); paintLock();
+  (async () => {
+    try { const [,s] = await Promise.all([load(), api('GET', '/api/admin/session')]); setUnlocked(!!s.admin); myYM = hrYM = TODAY_S.slice(0,7); renderAll(); }
+    catch(e){ $('#greet').textContent = "We can't reach the server."; $('#greet-sub').textContent = 'Start it with: node server.js, then open http://localhost:3000'; }
+  })();
+  setInterval(() => { const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName); if(!document.hidden && !typing && decliningId===null && cancelingId===null && !gate.open) load().then(renderAll).catch(()=>{}); }, 60000);
+})();
+</script>
+</body>
+</html>
