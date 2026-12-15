@@ -6,6 +6,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 process.env.DATABASE_URL ||= 'pglite://./data/local'; // local default: embedded Postgres, no setup
+if (/^pglite:\/\/\.\/data\//.test(process.env.DATABASE_URL)) fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true }); // the embedded database needs its folder to exist
 const { handler } = require('./lib/app');
 
 const PORT = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1', PUB = path.join(__dirname, 'public');

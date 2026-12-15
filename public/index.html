@@ -219,6 +219,48 @@
   .log li{padding:10px 0;border-top:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:12px}
   .log li:first-child{border-top:0}
 
+  /* today board, insights, trackers */
+  .warnbar{display:flex;gap:12px;align-items:flex-start;background:var(--tomato-soft);color:#7a2a18;border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:14px;font-weight:700}
+  .warnbar svg{flex:none;width:20px;height:20px;margin-top:2px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+  .plist{list-style:none;margin:0;padding:0}
+  .plist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .plist li:first-child{border-top:0;padding-top:0}
+  .plist .who{flex:1;min-width:0}
+  .plist .who b{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .plist .when{font-size:13px;color:var(--ink-2);font-weight:700;white-space:nowrap;text-align:right}
+  .card h2 + .small,.card .sub{margin-top:2px}
+  .head h2{white-space:nowrap}
+  .count{font:400 15px var(--display);background:var(--sage);color:var(--green);border-radius:999px;padding:1px 10px;margin-left:8px;vertical-align:2px}
+  .bars{display:grid;gap:10px}
+  .bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:12px;align-items:center;font-size:14px}
+  .bar .l{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .t{height:12px;border-radius:999px;background:#F1EADA;overflow:hidden}
+  .bar .t i{display:block;height:100%;border-radius:999px;background:var(--green-2)}
+  .bar .t i.warm{background:var(--tomato)}
+  .bar .t i.gold{background:var(--butter)}
+  .bar .v{font:500 13px var(--mono);color:var(--ink-2);min-width:48px;text-align:right}
+  .trend{display:flex;align-items:flex-end;gap:14px;height:150px;padding-top:10px}
+  .trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;min-width:0}
+  .trend i{display:block;width:100%;max-width:56px;border-radius:10px 10px 4px 4px;background:var(--green-2);min-height:4px}
+  .trend div.now i{background:var(--green)}
+  .trend b{font:400 15px var(--display);color:var(--green)}
+  .trend span{font-size:12px;color:var(--ink-2);font-weight:700}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{border:1.5px solid var(--line);background:var(--paper);padding:6px 14px;min-height:40px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink-2)}
+  .seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--cream)}
+  .age{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--butter-soft);color:var(--honey);margin-left:6px;white-space:nowrap}
+  .age.old{background:var(--tomato-soft);color:var(--tomato)}
+  .steps{display:flex;gap:10px;align-items:center;flex-wrap:wrap;grid-column:1/-1;font-size:13px;color:var(--ink-2);font-weight:700;margin-top:2px}
+  .steps i{width:9px;height:9px;border-radius:50%;background:var(--green-2);display:inline-block;margin-right:6px}
+  .steps i.wait{background:#fff;border:2px dashed var(--honey)}
+  .steps i.no{background:var(--tomato)}
+  .ledger td,.ledger th{padding:9px 12px 9px 0}
+  .ledger tfoot td{font-weight:800;border-top:2px solid var(--line)}
+  .kind{width:10px;height:10px;border-radius:50%;flex:none;background:var(--wood);margin-top:6px}
+  .kind.approved{background:var(--green-2)}.kind.declined{background:var(--tomato)}.kind.request{background:var(--butter)}.kind.attendance{background:#5B3E96}
+  .hol-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+  .hol-row .field{margin:0;flex:1 1 160px}
   .out{overflow-x:auto}
   .outgrid{display:grid;grid-template-columns:150px repeat(15,minmax(30px,1fr));min-width:700px;gap:3px;align-items:center}
   .outgrid .h{text-align:center;font:500 11px var(--mono);color:var(--ink-2);line-height:1.2;padding-bottom:4px}
@@ -296,6 +338,7 @@
     .ticket{transform:rotate(-1.5deg)}
   }
   @media (max-width:640px){
+    .bar{grid-template-columns:1fr auto}.bar .t{grid-column:1/-1;order:3}
     .top{position:static;gap:10px}
     .logo{height:42px}
     .me .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -348,6 +391,7 @@
     <div class="head"><div><h2>Your pantry</h2><div class="hand">what's left in the jars</div></div><span class="small">Tap a jar to apply for that kind</span></div>
     <div class="shelf anim" id="shelf"></div>
     <p class="rule-note" id="rule-note"></p>
+    <details class="fold" id="ledger-fold"><summary>See how your leave adds up, month by month</summary><div class="tbl" id="ledger"></div></details>
   </div>
 
   <div class="section">
@@ -379,16 +423,29 @@
     <button class="btn ghost sm" type="button" id="lock">Lock HR desk</button>
   </div>
 
+  <div id="store-warn" class="warnbar" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg><span>This site has no database connected, so requests and attendance are kept in temporary memory and disappear when the server restarts. Connect a Neon Postgres database in Vercel (Storage) and redeploy to keep them.</span></div>
+
   <div class="stats" id="stats"></div>
 
   <div class="tabs" role="tablist" aria-label="HR sections">
-    <button role="tab" type="button" data-tab="approvals" aria-selected="true">Approvals <span class="badge" id="tab-badge">0</span></button>
+    <button role="tab" type="button" data-tab="today" aria-selected="true">Today</button>
+    <button role="tab" type="button" data-tab="approvals" aria-selected="false">Approvals <span class="badge" id="tab-badge">0</span></button>
     <button role="tab" type="button" data-tab="out" aria-selected="false">Who's out</button>
+    <button role="tab" type="button" data-tab="insights" aria-selected="false">Insights</button>
     <button role="tab" type="button" data-tab="att" aria-selected="false">Attendance upload</button>
     <button role="tab" type="button" data-tab="team" aria-selected="false">Team</button>
   </div>
 
-  <div id="tab-approvals" role="tabpanel">
+  <div id="tab-today" role="tabpanel">
+    <div class="cols">
+      <div class="card"><div class="head"><h2>Away today <span class="count" id="c-away">0</span></h2></div><ul class="plist" id="l-away"></ul></div>
+      <div class="card"><div class="head"><h2>Next 14 days <span class="count" id="c-next">0</span></h2></div><ul class="plist" id="l-next"></ul></div>
+      <div class="card"><div class="head"><h2>Needs a look <span class="count" id="c-attn">0</span></h2></div><ul class="plist" id="l-attn"></ul></div>
+      <div class="card"><div class="head"><h2>Birthdays and anniversaries</h2></div><ul class="plist" id="l-fest"></ul></div>
+    </div>
+  </div>
+
+  <div id="tab-approvals" role="tabpanel" hidden>
     <div class="card"><div class="head"><h2>Waiting for your answer</h2></div><div class="calbar"><span id="cal-status"></span><button class="btn ghost sm" type="button" id="cal-sync" hidden>Sync now</button></div><div id="queue"></div></div>
     <div class="card section"><div class="head"><h2>Recent decisions</h2></div><ul class="log" id="log"></ul></div>
   </div>
@@ -398,6 +455,26 @@
       <div class="head"><h2>Who's out, next two weeks</h2><span class="small">Approved and pending, so you can spot clashes</span></div>
       <div class="out"><div class="outgrid" id="outgrid"></div></div>
       <div class="legend" style="padding:16px 0 0;border:0"><span><i class="oc lv" style="width:18px;height:12px;display:inline-block"></i>Leave</span><span><i class="oc wf" style="width:18px;height:12px;display:inline-block"></i>WFH</span><span><i class="oc pd" style="width:18px;height:12px;display:inline-block"></i>Waiting on you</span><span><i class="oc hl" style="width:18px;height:12px;display:inline-block"></i>Holiday</span></div>
+    </div>
+    <div class="card section">
+      <div class="head"><h2>Company holidays</h2><span class="small">Holidays are not counted as leave days</span></div>
+      <form class="hol-row" id="hol-form" novalidate><div class="field"><label for="hol-date">Date</label><input type="date" id="hol-date"></div><div class="field" style="flex:2 1 220px"><label for="hol-name">Name</label><input id="hol-name" maxlength="60" placeholder="e.g. Holi"></div><button class="btn sm" type="submit">Add holiday</button></form>
+      <div class="err" id="hol-err" role="alert"></div>
+      <ul class="log" id="hol-list"></ul>
+    </div>
+  </div>
+
+  <div id="tab-insights" role="tabpanel" hidden>
+    <div class="card">
+      <div class="head"><div><h2>Attendance, <span id="ins-month"></span></h2><span class="small" id="ins-note"></span></div>
+        <div class="mnav" style="color:var(--ink)"><button type="button" id="i-prev" aria-label="Previous month" style="background:var(--sage);color:var(--green)">‹</button><button type="button" id="i-next" aria-label="Next month" style="background:var(--sage);color:var(--green)">›</button></div></div>
+      <div class="mstats" id="ins-kpi" style="margin-top:0"></div>
+    </div>
+    <div class="cols section">
+      <div class="card"><div class="head"><h2>Late arrivals by month</h2><span class="small" id="trend-note"></span></div><div class="trend" id="trend"></div></div>
+      <div class="card"><div class="head"><h2>Most late arrivals</h2></div><div class="bars" id="late-bars"></div></div>
+      <div class="card"><div class="head"><h2>Leave used by team</h2><span class="small">this year, days used of days earned</span></div><div class="bars" id="team-bars"></div></div>
+      <div class="card"><div class="head"><h2>Which weekdays people take leave</h2><span class="small">approved leave days, this year</span></div><div class="bars" id="day-bars"></div></div>
     </div>
   </div>
 
@@ -427,6 +504,7 @@
       <div class="head">
         <div class="mnav" style="color:var(--ink)"><button type="button" id="h-prev" aria-label="Previous month" style="background:var(--sage);color:var(--green)">‹</button><h2 id="hr-month" style="min-width:170px;text-align:center"></h2><button type="button" id="h-next" aria-label="Next month" style="background:var(--sage);color:var(--green)">›</button></div>
         <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+          <div class="seg" id="team-filter" role="group" aria-label="Filter people"><button type="button" aria-pressed="true" data-f="all">Everyone</button><button type="button" aria-pressed="false" data-f="probation">On probation</button><button type="button" aria-pressed="false" data-f="late">Late this month</button></div>
           <div style="width:min(240px,100%)"><label for="search" class="small" style="font-weight:700;margin-bottom:4px">Find someone</label><input type="search" id="search" placeholder="Name or team"></div>
           <button class="btn ghost sm" type="button" id="export">Download month (.csv)</button>
         </div>
@@ -507,6 +585,12 @@
   const left = b => b.t - b.u;
   const fmt = n => Number.isInteger(n) ? String(n) : (Math.round(n*10)/10).toString();
   const longDate = s => s ? pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+  const ago = ts => { if(!ts) return ''; const m = Math.max(0, Math.round((Date.now()-ts)/60000)); if(m<2) return 'just now'; if(m<60) return m+' min ago'; const h = Math.round(m/60); if(h<24) return h+' h ago'; const d = Math.round(h/24); return d===1 ? 'yesterday' : d+' days ago'; };
+  const ageDays = ts => ts ? Math.floor((Date.now()-ts)/864e5) : 0;
+  const daysFrom = s => Math.round((pd(s)-TODAY)/864e5);
+  const inDays = n => n===0 ? 'today' : n===1 ? 'tomorrow' : `in ${n} days`;
+  const nextYearly = (md) => { const y = TODAY.getFullYear(); let d = new Date(y, +md.slice(0,2)-1, +md.slice(3)); if(d<TODAY) d = new Date(y+1, +md.slice(0,2)-1, +md.slice(3)); return d; };
+  const first = e => e.name.split(' ')[0];
   const wfhUsedIn = (e, ym) => { const last = iso(new Date(+ym.slice(0,4), +ym.slice(5,7), 0)), first = ym+'-01';
     return S.requests.filter(r=>r.emp===e.id && r.type==='wfh' && r.status!=='rejected').reduce((n,r) => { const a = r.from>first?r.from:first, b = r.to<last?r.to:last; return n + (a<=b ? countDays(a,b) : 0); }, 0); };
 
@@ -524,12 +608,12 @@
   async function load(){
     const d = await api('GET', '/api/state');
     HOL = d.holidays || {}; TODAY = dayStart(); TODAY_S = iso(TODAY);
-    S = {employees:d.employees, requests:d.requests, attendance:d.attendance, uploads:d.uploads, log:d.log, settings:d.settings, calendar:d.calendar || {}, rules:d.rules || {}};
+    S = {employees:d.employees, requests:d.requests, attendance:d.attendance, uploads:d.uploads, log:d.log, settings:d.settings, calendar:d.calendar || {}, rules:d.rules || {}, storage:d.storage || {}};
     if(!meId || !emp(meId)) meId = S.employees[0] && S.employees[0].id;
   }
   const fail = e => toast(e.message || 'Something went wrong. Try again.');
   const mutate = async (fn) => { try { await fn(); await load(); renderAll(); return true; } catch(e){ fail(e); try { await load(); renderAll(); } catch(_){} return false; } };
-  let meId = '', myYM = '2026-12', hrYM = '2026-12', hrTab = 'approvals', decliningId = null, jarsAnimated = false, bioDraft = null;
+  let meId = '', myYM = '2026-12', hrYM = '2026-12', hrTab = 'today', decliningId = null, jarsAnimated = false, bioDraft = null;
   const emp = id => S.employees.find(e => e.id === id);
   const ME = () => emp(meId) || S.employees[0];
   const available = (e,t) => t==='comp' ? e.comp : left(e[t]);
@@ -603,6 +687,7 @@
     $('#req-count').textContent = mine.length ? `${mine.length} so far` : '';
     $('#my-requests').innerHTML = mine.length ? mine.map(r => `<div class="req${r.id===lastSentId?' flash':''}"><div class="t">${TYPE[r.type]}</div>${chip(r.status)}
       <div class="d">${range(r)} · ${r.days} day${r.days>1?'s':''}${r.reason?` · “${esc(r.reason)}”`:''}</div>
+      <div class="steps"><span><i></i>Sent ${r.created?ago(r.created):''}</span>${r.status==='pending'?`<span><i class="wait"></i>Waiting on HR</span>`:`<span><i class="${r.status==='rejected'?'no':''}"></i>${r.status==='approved'?'Approved':'Declined'} ${r.decided>1?ago(r.decided):''}</span>`}</div>
       ${r.status==='rejected' && r.note ? `<div class="why">HR: ${esc(r.note)}</div>`:''}
       ${r.status==='approved' && r.to>=TODAY_S ? `<div><a class="gcal" href="${gcalLink(r)}" target="_blank" rel="noopener noreferrer">Add to Google Calendar</a></div>`:''}
       ${r.status==='pending' ? (cancelingId===r.id
@@ -745,7 +830,7 @@
   $('#apply').addEventListener('click', ev => { if(ev.target.id==='apply' || ev.target.closest('[data-close]')) $('#apply').close(); });
   $('#who').addEventListener('change', e => { meId = e.target.value; cancelingId = null; closeDone(); renderMe(); });
   function renderPicker(){ $('#who').innerHTML = S.employees.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join(''); $('#who').value = ME().id; }
-  function renderMe(){ renderHero(); renderShelf(); renderMyRequests(); renderCalendar(); renderTypes(); renderCalc(); }
+  function renderMe(){ renderHero(); renderShelf(); renderLedger(); renderMyRequests(); renderCalendar(); renderTypes(); renderCalc(); }
 
   /* ================= HR DESK ================= */
   const pendingList = () => S.requests.filter(r=>r.status==='pending' && emp(r.emp));
@@ -764,7 +849,7 @@
       const clashes = r.type==='wfh' ? [] : S.requests.filter(o=>o.id!==r.id && o.emp!==r.emp && o.status==='approved' && o.type!=='wfh' && emp(o.emp) && emp(o.emp).dept===e.dept && ovl(o,r));
       return `<div class="qrow"><div class="qmain">
         <div class="qwho"><div class="av">${esc(initials(e.name))}</div><div style="min-width:0">
-          <div style="font-weight:800">${esc(e.name)} <span class="small" style="font-weight:500">· ${esc(e.dept||'')}</span></div>
+          <div style="font-weight:800">${esc(e.name)} <span class="small" style="font-weight:500">· ${esc(e.dept||'')}</span>${r.created?`<span class="age ${ageDays(r.created)>=2?'old':''}">asked ${ago(r.created)}</span>`:''}</div>
           <div class="small">${TYPE[r.type]} · ${range(r)} · ${r.days} day${r.days>1?'s':''} · has ${a} left</div>
           ${r.reason?`<div class="small">“${esc(r.reason)}”</div>`:''}</div></div>
         ${decliningId===r.id ? '' : `<div style="display:flex;gap:8px"><button class="btn sm" data-act="approve" data-id="${r.id}">Approve</button><button class="btn sm no" data-act="decline" data-id="${r.id}">Decline</button></div>`}</div>
@@ -773,7 +858,7 @@
         ${decliningId===r.id ? `<div class="declinebox"><input id="why" placeholder="Reason, shown to ${esc(e.name.split(' ')[0])} (optional)" aria-label="Reason for declining"><button class="btn sm no" data-act="confirm-decline" data-id="${r.id}">Decline request</button><button class="btn sm ghost" data-act="back">Back</button></div>`:''}
       </div>`;
     }).join('') : `<div class="empty">No requests waiting. Enjoy the quiet.</div>`;
-    $('#log').innerHTML = S.log.length ? S.log.slice(0,8).map(l=>`<li><span>${esc(l.text)}</span><span class="small">${esc(l.at)}</span></li>`).join('') : `<li class="small">Decisions will show up here.</li>`;
+    $('#log').innerHTML = S.log.length ? S.log.slice(0,15).map(l=>`<li><span style="display:flex;gap:10px"><i class="kind ${esc(l.kind||'')}"></i><span>${esc(l.text)}</span></span><span class="small" style="white-space:nowrap">${l.ts?ago(l.ts):esc(l.at)}</span></li>`).join('') : `<li class="small">Requests and decisions will show up here.</li>`;
   }
   $('#queue').addEventListener('click', ev => {
     const b = ev.target.closest('button[data-act]'); if(!b) return;
@@ -894,13 +979,15 @@
   function renderTeam(){
     $('#hr-month').textContent = monthLabel(hrYM);
     const q = $('#search').value.trim().toLowerCase();
-    const list = S.employees.filter(e => !q || e.name.toLowerCase().includes(q) || (e.dept||'').toLowerCase().includes(q));
+    const list = S.employees.filter(e => (!q || e.name.toLowerCase().includes(q) || (e.dept||'').toLowerCase().includes(q)) && (teamF==='all' || (teamF==='probation' ? e.status==='probation' : (stats(e.id,hrYM)||{late:0}).late>0)));
     $('#team').innerHTML = list.length ? list.map(e => { const s = stats(e.id,hrYM); return `<tr>
       <td><div class="person"><div class="av">${esc(initials(e.name))}</div><div><strong>${esc(e.name)}</strong><div class="small">${esc(e.title||"")}<span class="mono"> · ${esc(e.id)}</span></div></div></div></td>
       <td>${esc(e.dept||'—')}</td><td><span class="st ${e.status==='probation'?'pb':''}">${e.status==='probation'?'Probation':'Full time'}</span>${e.status==='probation'?`<div class="small">until ${esc(longDate(e.probationEnds))}</div>`:''}</td><td class="small">${esc(longDate(e.dob))}</td><td class="small">${esc(longDate(e.joined))}</td><td>${esc(e.tenure||'—')}</td><td class="num">${s?s.present:'—'}</td><td class="num" style="${s&&s.late?'color:var(--honey);font-weight:700':''}">${s?s.late:'—'}</td>
       <td class="num">${s&&s.avgIn!=null?fromMin(s.avgIn):'—'}</td><td class="num">${e.wfh.u} / ${e.wfh.t}</td><td class="num">${fmt(left(e.leave))} / ${fmt(e.leave.t)}</td>
       <td class="num">${e.comp} <button class="pill" data-grant="${esc(e.id)}" aria-label="Give ${esc(e.name)} a comp off">+ Add</button></td></tr>`; }).join('') : `<tr><td colspan="12" class="empty">Nobody matches “${esc(q)}”.</td></tr>`;
   }
+  let teamF = 'all';
+  $('#team-filter').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if(!b) return; teamF = b.dataset.f; $$('#team-filter button').forEach(x => x.setAttribute('aria-pressed', x===b)); renderTeam(); });
   $('#search').addEventListener('input', renderTeam);
   $('#export').addEventListener('click', () => {
     const lines = ['id,name,designation,department,status,date_of_birth,date_of_joining,time_in_company,present,late,avg_in,wfh_used_this_month,leave_earned,leave_left,comp_left'];
@@ -909,8 +996,8 @@
     download(`attendance-${hrYM}.csv`, lines.join('\n')+'\n'); toast(`Downloaded ${monthLabel(hrYM)}`);
   });
   $('#team').addEventListener('click', ev => { const b = ev.target.closest('[data-grant]'); if(!b) return; const e = emp(b.dataset.grant); if(!e) return; b.disabled = true; mutate(() => api('POST', `/api/employees/${encodeURIComponent(e.id)}/comp`)).then(ok => { if(ok){ const n = emp(e.id).comp; toast(`${e.name.split(' ')[0]} now has ${n} comp off${n>1?'s':''}`); } }); });
-  $('#h-prev').addEventListener('click', () => { hrYM = shiftYM(hrYM,-1); renderTeam(); renderStats(); });
-  $('#h-next').addEventListener('click', () => { hrYM = shiftYM(hrYM,1); renderTeam(); renderStats(); });
+  $('#h-prev').addEventListener('click', () => { hrYM = insYM = shiftYM(hrYM,-1); renderTeam(); renderStats(); renderInsights(); });
+  $('#h-next').addEventListener('click', () => { hrYM = insYM = shiftYM(hrYM,1); renderTeam(); renderStats(); renderInsights(); });
 
   /* team import */
   function importPeople(text){
@@ -931,7 +1018,7 @@
   $('#reset-sample').addEventListener('click', () => { if(!confirm('Reset to the original team list? This clears all requests, balances used and attendance.')) return; $('#emp-err').textContent=''; mutate(() => api('POST', '/api/reset')).then(ok => { if(ok){ meId = S.employees[0].id; myYM = hrYM = TODAY_S.slice(0,7); renderAll(); toast('Team reset'); } }); });
 
   /* tabs */
-  function setTab(t){ hrTab = t; $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab===t)); ['approvals','out','att','team'].forEach(k => $('#tab-'+k).hidden = k!==t); }
+  function setTab(t){ hrTab = t; $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab===t)); ['today','approvals','out','insights','att','team'].forEach(k => $('#tab-'+k).hidden = k!==t); }
   $$('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
   function renderCalStatus(){
@@ -945,7 +1032,84 @@
     await mutate(async () => { res = await api('POST', '/api/calendar/sync'); });
     b.disabled = false; if(res) toast(res.error || `Added ${res.added} to the team calendar`);
   });
-  function renderHR(){ renderCalStatus(); renderStats(); renderQueue(); renderOut(); renderUploads(); renderReview(); renderTeam(); }
+  /* ---- today board ---- */
+  const person = (e, right, sub) => `<li><div class="av">${esc(initials(e.name))}</div><div class="who"><b>${esc(e.name)}</b><span class="small">${esc(sub||e.dept||e.title||'')}</span></div><div class="when">${right}</div></li>`;
+  const none = t => `<li class="small" style="display:block;padding:6px 0">${t}</li>`;
+  function renderToday(){
+    const approved = S.requests.filter(r=>r.status==='approved' && emp(r.emp));
+    const away = approved.filter(r=>r.from<=TODAY_S && TODAY_S<=r.to).sort((a,b)=>a.type<b.type?-1:1);
+    $('#c-away').textContent = away.length;
+    $('#l-away').innerHTML = isWork(TODAY) ? (away.length ? away.map(r => { const e = emp(r.emp); return person(e, `${r.type==='wfh'?'WFH':TYPE[r.type]}<br>${r.to===TODAY_S?'back tomorrow':'until '+fmtD(r.to)}`); }).join('') : none('Everyone is in today.')) : none(HOL[TODAY_S] ? `Holiday today: ${esc(HOL[TODAY_S])}.` : 'It is the weekend.');
+    const soon = approved.filter(r=>r.from>TODAY_S && daysFrom(r.from)<=14).sort((a,b)=>a.from<b.from?-1:1);
+    $('#c-next').textContent = soon.length;
+    $('#l-next').innerHTML = soon.length ? soon.map(r => person(emp(r.emp), `${esc(fmtD(r.from))}<br>${inDays(daysFrom(r.from))}`, `${TYPE[r.type]} · ${r.days} day${r.days>1?'s':''}`)).join('') : none('No one has time off booked in the next two weeks.');
+    const attn = [];
+    pendingList().filter(r=>ageDays(r.created)>=2).forEach(r => attn.push(person(emp(r.emp), `${ageDays(r.created)} days`, `${TYPE[r.type]} request is still waiting`)));
+    S.employees.filter(e=>e.status==='probation' && e.probationEnds && daysFrom(e.probationEnds)>=0 && daysFrom(e.probationEnds)<=30).forEach(e => attn.push(person(e, inDays(daysFrom(e.probationEnds)), 'Probation ends: confirm the review')));
+    const unused = S.employees.filter(e=>left(e.leave)>=10);
+    if(+TODAY_S.slice(5,7)>=10 && unused.length) attn.push(`<li><div class="av">!</div><div class="who"><b>${unused.length} ${unused.length>1?'people have':'person has'} 10+ leave days unused</b><span class="small">Leave does not carry over, so it lapses on 31 Dec</span></div></li>`);
+    S.employees.forEach(e => { const st = stats(e.id, TODAY_S.slice(0,7)); if(st && st.late>=3) attn.push(person(e, `${st.late} late`, 'Late arrivals this month')); });
+    $('#c-attn').textContent = attn.length;
+    $('#l-attn').innerHTML = attn.length ? attn.slice(0,12).join('') : none('Nothing needs attention. Nice.');
+    const fest = [];
+    S.employees.forEach(e => { if(e.dob){ const d = nextYearly(e.dob.slice(5)), n = Math.round((d-TODAY)/864e5); if(n<=14) fest.push([n, e, 'Birthday', `${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})}`]); }
+      if(e.joined){ const d = nextYearly(e.joined.slice(5)), n = Math.round((d-TODAY)/864e5), yrs = d.getFullYear() - +e.joined.slice(0,4); if(n<=14 && yrs>=1) fest.push([n, e, `${yrs} year${yrs>1?'s':''} at Snackible`, `${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})}`]); } });
+    fest.sort((a,b)=>a[0]-b[0]);
+    $('#l-fest').innerHTML = fest.length ? fest.map(([n,e,what,date]) => person(e, `${date}<br>${inDays(n)}`, what)).join('') : none('No birthdays or anniversaries in the next two weeks.');
+  }
+
+  /* ---- insights ---- */
+  let insYM = '';
+  function monthRows(ym){
+    const last = Math.min(+iso(new Date(+ym.slice(0,4), +ym.slice(5,7), 0)).slice(8), ym===TODAY_S.slice(0,7) ? TODAY.getDate() : 99);
+    return S.employees.map(e => { const m = S.attendance[ym] && S.attendance[ym][e.id]; if(!m) return null; const st = stats(e.id, ym);
+      let miss = 0; for(let i=1;i<=last;i++){ const d = new Date(+ym.slice(0,4), +ym.slice(5,7)-1, i), k = iso(d); if(!isWork(d) || m[k]) continue;
+        if(S.requests.some(r=>r.emp===e.id && r.status==='approved' && r.from<=k && k<=r.to)) continue; miss++; }
+      return {e, st, miss}; }).filter(Boolean);
+  }
+  function renderInsights(){
+    if(!insYM) insYM = hrYM; $('#ins-month').textContent = monthLabel(insYM);
+    const rows = monthRows(insYM), lim = S.settings.lateAfter;
+    if(!rows.length){ $('#ins-note').textContent = ''; $('#ins-kpi').innerHTML = `<div style="grid-column:1/-1"><span>No attendance has been uploaded for ${esc(monthLabel(insYM))}. Use the Attendance upload tab.</span></div>`; }
+    else {
+      const days = rows.reduce((a,r)=>a+r.st.present,0), late = rows.reduce((a,r)=>a+r.st.late,0), miss = rows.reduce((a,r)=>a+r.miss,0);
+      const avgIn = rows.reduce((a,r)=>a+(r.st.avgIn||0)*r.st.present,0)/Math.max(1,days), hrs = rows.filter(r=>r.st.avgHours!=null);
+      $('#ins-note').textContent = `${rows.length} people with punches. Late means after ${lim}.`;
+      $('#ins-kpi').innerHTML = [[Math.round(100*(days-late)/Math.max(1,days))+'%','arrived on time'],[fromMin(avgIn),'average arrival'],[hrs.length ? (hrs.reduce((a,r)=>a+r.st.avgHours,0)/hrs.length).toFixed(1)+' h' : '—','average day'],[miss,'working days with no punch']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+    }
+    const months = Object.keys(S.attendance).sort().slice(-6);
+    $('#trend-note').textContent = months.length ? 'share of punches after the late time' : '';
+    $('#trend').innerHTML = months.length ? months.map(ym => { const rs = S.employees.map(e=>stats(e.id,ym)).filter(Boolean), pr = rs.reduce((a,x)=>a+x.present,0), lt = rs.reduce((a,x)=>a+x.late,0), pct = pr ? Math.round(100*lt/pr) : 0;
+      return `<div class="${ym===insYM?'now':''}"><b>${pct}%</b><i style="height:${Math.max(4,pct*1.1)}px"></i><span>${monthLabel(ym).split(' ')[0].slice(0,3)}</span></div>`; }).join('') : `<div class="small" style="align-self:center">Upload a month to see the trend.</div>`;
+    const top = rows.filter(r=>r.st.late).sort((a,b)=>b.st.late-a.st.late).slice(0,6), mx = top[0] ? top[0].st.late : 1;
+    $('#late-bars').innerHTML = top.length ? top.map(r=>`<div class="bar"><span class="l">${esc(r.e.name)}</span><span class="t"><i class="gold" style="width:${100*r.st.late/mx}%"></i></span><span class="v">${r.st.late} of ${r.st.present}</span></div>`).join('') : `<div class="small">${rows.length?'No late arrivals this month.':'Nothing to show yet.'}</div>`;
+    const by = {}; S.employees.forEach(e => { const k = e.dept || 'Other', o = (by[k] ||= {u:0,t:0}); o.u += e.leave.u; o.t += e.leave.t; });
+    $('#team-bars').innerHTML = Object.entries(by).sort((a,b)=>b[1].u/Math.max(1,b[1].t) - a[1].u/Math.max(1,a[1].t)).map(([k,o])=>`<div class="bar"><span class="l">${esc(k)}</span><span class="t"><i style="width:${o.t?Math.min(100,100*o.u/o.t):0}%"></i></span><span class="v">${fmt(o.u)} / ${fmt(o.t)}</span></div>`).join('');
+    const wd = [0,0,0,0,0]; S.requests.filter(r=>r.status==='approved' && r.type==='leave' && r.from.startsWith(TODAY_S.slice(0,4))).forEach(r => { for(let d=pd(r.from); d<=pd(r.to); d.setDate(d.getDate()+1)) if(isWork(d)) wd[d.getDay()-1]++; });
+    const wmx = Math.max(1,...wd);
+    $('#day-bars').innerHTML = ['Monday','Tuesday','Wednesday','Thursday','Friday'].map((n,i)=>`<div class="bar"><span class="l">${n}</span><span class="t"><i class="${wd[i]===wmx&&wmx>1?'warm':''}" style="width:${100*wd[i]/wmx}%"></i></span><span class="v">${fmt(wd[i])}</span></div>`).join('');
+  }
+  $('#i-prev').addEventListener('click', () => { insYM = shiftYM(insYM||hrYM,-1); renderInsights(); });
+  $('#i-next').addEventListener('click', () => { insYM = shiftYM(insYM||hrYM,1); renderInsights(); });
+
+  /* ---- holidays ---- */
+  function renderHolidays(){
+    const list = Object.entries(HOL).sort();
+    $('#hol-list').innerHTML = list.length ? list.map(([d,n]) => `<li><span><strong>${esc(n)}</strong> <span class="small">· ${esc(pd(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</span></span><button class="linkbtn" type="button" data-del-hol="${esc(d)}" aria-label="Remove ${esc(n)}">Remove</button></li>`).join('') : `<li class="small">No holidays set. Add the first one above.</li>`;
+  }
+  $('#hol-form').addEventListener('submit', ev => { ev.preventDefault(); const d = $('#hol-date').value, n = $('#hol-name').value.trim(), err = $('#hol-err'); err.textContent = '';
+    if(!d || !n){ err.textContent = 'Pick a date and give the holiday a name.'; return; }
+    mutate(() => api('POST', '/api/holidays', {date:d, name:n})).then(ok => { if(ok){ $('#hol-date').value=''; $('#hol-name').value=''; toast('Holiday added'); } }); });
+  $('#hol-list').addEventListener('click', ev => { const b = ev.target.closest('[data-del-hol]'); if(!b) return; b.disabled = true; mutate(() => api('DELETE', `/api/holidays/${b.dataset.delHol}`)).then(ok => ok && toast('Holiday removed')); });
+
+  /* ---- leave ledger (My space) ---- */
+  function renderLedger(){
+    const e = ME(); let run = 0;
+    const rows = (e.ledger||[]).map(l => { run += l.earned - l.used; return `<tr><td>${esc(monthLabel(l.ym).split(' ')[0])}</td><td class="num">+${fmt(l.earned)}</td><td class="num">${l.used?'−'+fmt(l.used):'—'}</td><td class="num">${fmt(run)}</td></tr>`; }).join('');
+    $('#ledger').innerHTML = rows ? `<table class="ledger"><thead><tr><th>Month</th><th class="num">Earned</th><th class="num">Taken</th><th class="num">Balance</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>${esc(TODAY_S.slice(0,4))}</td><td class="num">+${fmt(e.leave.t)}</td><td class="num">−${fmt(e.leave.u)}</td><td class="num">${fmt(left(e.leave))}</td></tr></tfoot></table>` : `<p class="small">Nothing earned yet this year.</p>`;
+  }
+  const renderStorage = () => { $('#store-warn').hidden = !(S.storage && S.storage.persistent===false); };
+  function renderHR(){ renderStorage(); renderCalStatus(); renderStats(); renderToday(); renderQueue(); renderOut(); renderInsights(); renderHolidays(); renderUploads(); renderReview(); renderTeam(); }
   function renderAll(){ renderPicker(); renderMe(); renderHR(); }
 
   /* ================= gate & nav ================= */
@@ -969,7 +1133,7 @@
   $('#pw-toggle').addEventListener('click', () => { const s = pw.type==='password'; pw.type = s?'text':'password'; $('#pw-toggle').textContent = s?'Hide':'Show'; $('#pw-toggle').setAttribute('aria-label', s?'Hide password':'Show password'); pw.focus(); });
   $('#lock').addEventListener('click', () => { api('POST', '/api/admin/logout').catch(()=>{}); setUnlocked(false); go('me'); toast('HR desk locked'); });
 
-  setTab('approvals'); go('me'); paintLock();
+  setTab('today'); go('me'); paintLock();
   (async () => {
     try { const [,s] = await Promise.all([load(), api('GET', '/api/admin/session')]); setUnlocked(!!s.admin); myYM = hrYM = TODAY_S.slice(0,7); renderAll(); }
     catch(e){ $('#greet').textContent = "The page can't load its data."; $('#greet-sub').textContent = (e && e.message) || 'Try again in a minute.'; }
